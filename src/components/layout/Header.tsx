@@ -7,20 +7,23 @@ const NAV_ITEMS = [
 
 function Header() {
   return (
-    <header className="relative flex h-20 items-center bg-white px-40">
-      <Link to="/" className="text-title1 text-text-primary">
+    <header className="flex flex-col items-center gap-4 bg-white px-4 py-4 md:grid md:h-20 md:grid-cols-[1fr_auto_1fr] md:gap-0 md:px-10 md:py-0 xl:px-40">
+      <Link
+        to="/"
+        className="text-title3 text-text-primary md:justify-self-start md:text-title1"
+      >
         CERTICOS BOOKS
       </Link>
 
-      <nav className="absolute left-1/2 -translate-x-1/2">
-        <ul className="flex gap-14">
+      <nav>
+        <ul className="flex gap-8 md:gap-14">
           {NAV_ITEMS.map(({ to, label }) => (
             <li key={to}>
               <NavLink
                 to={to}
                 end
                 className={({ isActive }) =>
-                  `block border-b pb-1 text-body1 text-text-primary ${
+                  `block border-b pb-1 text-caption text-text-primary md:text-body1 ${
                     isActive ? 'border-primary' : 'border-transparent'
                   }`
                 }
