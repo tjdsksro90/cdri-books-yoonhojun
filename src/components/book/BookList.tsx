@@ -4,13 +4,14 @@ import type { BookItemData } from '@/types/book';
 
 interface BookListProps {
   books: BookItemData[];
+  onRemoveRequest?: (book: BookItemData) => void;
 }
 
-function BookList({ books }: BookListProps) {
+function BookList({ books, onRemoveRequest }: BookListProps) {
   return (
     <ul>
       {books.map((book) => (
-        <BookListItem key={book.id} book={book} />
+        <BookListItem key={book.id} book={book} onRemoveRequest={onRemoveRequest} />
       ))}
     </ul>
   );

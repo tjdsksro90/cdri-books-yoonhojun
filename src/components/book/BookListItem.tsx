@@ -6,6 +6,7 @@ import type { BookItemData } from '@/types/book';
 
 interface BookListItemProps {
   book: BookItemData;
+  onRemoveRequest?: (book: BookItemData) => void;
 }
 
 const TRANSITION_DURATION = 300;
@@ -16,7 +17,7 @@ function formatPrice(price: number | null) {
     : '가격 정보 없음';
 }
 
-function BookListItem({ book }: BookListItemProps) {
+function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
   const title = book.title?.trim() || '제목 정보 없음';
   const author = book.author?.trim() || '저자 정보 없음';
   const description = book.description?.trim() || '등록된 책 소개가 없습니다.';
@@ -24,6 +25,10 @@ function BookListItem({ book }: BookListItemProps) {
   const [hasToggled, setHasToggled] = useState(false);
   const isLiked = useIsWishlisted(book.id);
   const toggleWishlist = useWishlistStore((state) => state.toggleWishlist);
+  const handleToggleLike = () => {
+    if (isLiked && onRemoveRequest) onRemoveRequest(book);
+    else toggleWishlist(book);
+  };
 
   const itemRef = useRef<HTMLLIElement>(null);
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
@@ -107,7 +112,7 @@ function BookListItem({ book }: BookListItemProps) {
         src={book.thumbnail}
         title={title}
         isLiked={isLiked}
-        onToggleLike={() => toggleWishlist(book)}
+        onToggleLike={handleToggleLike}
         size="small"
       />
 
@@ -136,7 +141,7 @@ function BookListItem({ book }: BookListItemProps) {
           src={book.thumbnail}
           title={title}
           isLiked={isLiked}
-          onToggleLike={() => toggleWishlist(book)}
+          onToggleLike={handleToggleLike}
           size="large"
         />
       </div>

@@ -5,6 +5,7 @@ import type { BookItemData } from '@/types/book';
 interface WishlistState {
   wishlist: BookItemData[];
   toggleWishlist: (book: BookItemData) => void;
+  removeWishlist: (id: string) => void;
 }
 
 function isBookItem(value: unknown): value is BookItemData {
@@ -28,6 +29,7 @@ export const useWishlistStore = create<WishlistState>()(
   persist(
     (set) => ({
       wishlist: [],
+      removeWishlist: (id) => set((state) => ({ wishlist: state.wishlist.filter((book) => book.id !== id) })),
       toggleWishlist: (book) =>
         set((state) => ({
           wishlist: state.wishlist.some((item) => item.id === book.id)
