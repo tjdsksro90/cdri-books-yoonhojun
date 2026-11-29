@@ -1,6 +1,9 @@
+import { useRef } from 'react';
+import Button from '@/components/common/Button';
 import DetailSearchPopup from '@/components/search/DetailSearchPopup';
 import SearchBox from '@/components/search/SearchBox';
 import { useBookSearchForm } from '@/hooks/useBookSearchForm';
+import { useClickOutside } from '@/hooks/useClickOutside';
 import type { BookSearchParams } from '@/types/book';
 
 interface BookSearchFormProps {
@@ -9,6 +12,9 @@ interface BookSearchFormProps {
 
 function BookSearchForm({ onSearch }: BookSearchFormProps) {
   const { keywordSearch, detailSearch, history } = useBookSearchForm(onSearch);
+  const detailSearchRef = useRef<HTMLDivElement>(null);
+
+  useClickOutside(detailSearchRef, detailSearch.close, detailSearch.isOpen);
 
   return (
     <div className="flex items-center gap-3 md:gap-4">
@@ -22,15 +28,10 @@ function BookSearchForm({ onSearch }: BookSearchFormProps) {
         onErrorChange={keywordSearch.setHasError}
       />
 
-      <div className="relative shrink-0">
-        <button
-          type="button"
-          aria-expanded={detailSearch.isOpen}
-          onClick={detailSearch.toggle}
-          className="rounded-lg border border-text-subtitle px-2.5 py-[5px] text-body2 leading-6 text-text-subtitle"
-        >
+      <div ref={detailSearchRef} className="relative shrink-0">
+        <Button variant="outline" size="sm" aria-expanded={detailSearch.isOpen} onClick={detailSearch.toggle}>
           상세검색
-        </button>
+        </Button>
 
         {detailSearch.isOpen && (
           <DetailSearchPopup

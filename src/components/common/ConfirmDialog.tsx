@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type MouseEvent } from 'react';
+import Button from '@/components/common/Button';
 
 interface ConfirmDialogProps {
   title: string;
@@ -58,24 +59,18 @@ export default function ConfirmDialog({ title, description, confirmLabel, onConf
           {description}
         </p>
         <div className="mt-6 flex gap-2">
-          <button
-            ref={cancelRef}
-            type="button"
-            onClick={handleCancel}
-            className="h-12 flex-1 rounded-lg bg-light-gray text-caption"
-          >
+          <Button ref={cancelRef} variant="gray" onClick={handleCancel} className="flex-1">
             취소
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             onClick={() => {
               dialogRef.current?.close();
               onConfirm();
             }}
-            className="h-12 flex-1 rounded-lg bg-primary text-caption text-white"
+            className="flex-1"
           >
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </dialog>

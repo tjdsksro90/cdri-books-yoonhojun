@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import ChevronDownIcon from '@/components/icons/ChevronDownIcon';
+import { useClickOutside } from '@/hooks/useClickOutside';
 import type { SearchTarget } from '@/types/book';
 
 const TARGET_OPTIONS: { value: SearchTarget; label: string }[] = [
@@ -17,16 +18,7 @@ function TargetSelect({ value, onChange }: TargetSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleMouseDown = (event: MouseEvent) => {
-      if (!wrapperRef.current?.contains(event.target as Node)) setIsOpen(false);
-    };
-    document.addEventListener('mousedown', handleMouseDown);
-
-    return () => document.removeEventListener('mousedown', handleMouseDown);
-  }, [isOpen]);
+  useClickOutside(wrapperRef, () => setIsOpen(false), isOpen);
 
   const selected = TARGET_OPTIONS.find((option) => option.value === value);
   const options = TARGET_OPTIONS.filter((option) => option.value !== value);

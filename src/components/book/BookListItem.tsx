@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ChevronDownIcon from '@/components/icons/ChevronDownIcon';
 import BookThumbnail from '@/components/book/BookThumbnail';
+import Button, { ButtonLink } from '@/components/common/Button';
 import { useIsWishlisted, useWishlistStore } from '@/stores/wishlistStore';
 import type { BookItemData } from '@/types/book';
 import { playFlip } from '@/utils/playFlip';
@@ -97,27 +98,22 @@ function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
   const fadeInClassName = hasToggled ? 'animate-fade-in motion-reduce:animate-none' : '';
 
   const toggleButton = (
-    <button
+    <Button
       ref={toggleButtonRef}
-      type="button"
+      variant="gray"
       aria-expanded={isOpen}
       onClick={handleToggle}
-      className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-[5px] rounded-lg bg-light-gray text-caption text-text-secondary md:w-[115px] md:flex-none"
+      className="flex-1 cursor-pointer gap-[5px] md:w-[115px] md:flex-none"
     >
       상세보기
       <ChevronDownIcon className={`text-ui-gray ${isOpen ? 'rotate-180' : ''}`} />
-    </button>
+    </Button>
   );
 
   const renderPurchaseLink = (widthClassName: string) => (
-    <a
-      href={book.url}
-      target="_blank"
-      rel="noreferrer"
-      className={`flex h-12 flex-1 items-center justify-center rounded-lg bg-primary text-caption text-white md:flex-none ${widthClassName}`}
-    >
+    <ButtonLink href={book.url} target="_blank" rel="noreferrer" className={`flex-1 md:flex-none ${widthClassName}`}>
       구매하기
-    </a>
+    </ButtonLink>
   );
 
   const collapsedContent = !isOpen && (

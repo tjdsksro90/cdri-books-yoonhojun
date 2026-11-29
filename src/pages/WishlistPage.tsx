@@ -3,7 +3,7 @@ import ConfirmDialog from '@/components/common/ConfirmDialog';
 import type { BookItemData } from '@/types/book';
 import BookList from '@/components/book/BookList';
 import EmptyState from '@/components/common/EmptyState';
-import ResultCount from '@/components/common/ResultCount';
+import PageHeader from '@/components/common/PageHeader';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useWishlistStore } from '@/stores/wishlistStore';
 
@@ -26,18 +26,10 @@ function WishlistPage() {
 
   return (
     <section>
-      <h1 ref={headingRef} tabIndex={-1} className="text-title2 text-text-title">
-        내가 찜한 책
-      </h1>
-
-      <div className="mt-6">
-        <ResultCount label="찜한 책" count={wishlist.length} />
-      </div>
+      <PageHeader title="내가 찜한 책" countLabel="찜한 책" count={wishlist.length} titleRef={headingRef} />
 
       {wishlist.length === 0 ? (
-        <div className="my-20 md:my-30">
-          <EmptyState message="찜한 책이 없습니다." />
-        </div>
+        <EmptyState message="찜한 책이 없습니다." />
       ) : (
         <div className="mt-9">
           <BookList books={visibleBooks} onRemoveRequest={setPendingBook} />
