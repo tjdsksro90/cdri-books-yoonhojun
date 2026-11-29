@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ChevronDownIcon from '@/components/icons/ChevronDownIcon';
 import BookThumbnail from '@/components/book/BookThumbnail';
 import { useIsWishlisted, useWishlistStore } from '@/stores/wishlistStore';
@@ -96,7 +96,7 @@ function BookListItem({ book }: BookListItemProps) {
     </a>
   );
 
-  const collapsedContent = (
+  const collapsedContent = !isOpen && (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 md:h-25 md:flex-nowrap md:gap-0 md:py-0 md:pr-4 md:pl-12">
       <BookThumbnail
         src={book.thumbnail}
@@ -122,7 +122,7 @@ function BookListItem({ book }: BookListItemProps) {
 
   // 3단 grid(썸네일 210 + 소개 360 + 가격/버튼)는 960px 기준이라 lg(1024px) 이상에서만 사용
   // 그보다 좁은 화면에서는 위에서 아래로 쌓아서 내용이 화면 밖으로 밀리지 않게 함
-  const detailContent = (
+  const detailContent = isOpen && (
     <div className="flex flex-col gap-6 py-4 lg:grid lg:grid-cols-[210px_360px_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-8 lg:gap-y-0 lg:pt-6 lg:pr-4 lg:pb-10 lg:pl-[54px]">
       <div className="flex justify-end lg:col-start-3 lg:row-start-1 lg:mt-0.5">{toggleButton}</div>
 
@@ -184,4 +184,4 @@ function BookListItem({ book }: BookListItemProps) {
   );
 }
 
-export default BookListItem;
+export default memo(BookListItem);

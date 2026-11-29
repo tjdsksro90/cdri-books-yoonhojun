@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import BookListItem from '@/components/book/BookListItem';
 import type { BookItemData } from '@/types/book';
 
@@ -15,4 +16,4 @@ function BookList({ books }: BookListProps) {
   );
 }
 
-export default BookList;
+export default memo(BookList);
