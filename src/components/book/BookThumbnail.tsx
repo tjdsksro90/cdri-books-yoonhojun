@@ -19,7 +19,7 @@ function BookThumbnail({ src, title, isLiked, onToggleLike, size }: BookThumbnai
 
   return (
     <div className={`relative shrink-0 bg-gray ${style.frame}`}>
-      {src && <img src={src} alt={title} loading="lazy" className="size-full object-cover" />}
+      {src && <img src={src} alt={title} loading="lazy" decoding="async" className="size-full object-cover" />}
 
       <button
         type="button"

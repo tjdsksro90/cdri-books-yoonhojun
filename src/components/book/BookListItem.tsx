@@ -62,7 +62,7 @@ function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
   return (
     <li
       ref={itemRef}
-      className="overflow-hidden border-b border-divider transition-[height] duration-300 ease-in-out motion-reduce:transition-none"
+      className="overflow-hidden border-b border-divider transition-[height] duration-300 ease-in-out [contain-intrinsic-size:auto_100px] [content-visibility:auto] motion-reduce:transition-none"
     >
       {isOpen ? (
         <BookItemDetail {...viewProps} description={getDisplayDescription(book.description)} />
