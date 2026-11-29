@@ -89,6 +89,24 @@ describe('WishlistPage', () => {
     expect(useWishlistStore.getState().wishlist).toHaveLength(1);
   });
 
+  it('확인창 바깥 배경을 누르면 닫히고, 확인창 안쪽을 누르면 닫히지 않는다', async () => {
+    const user = userEvent.setup();
+    renderWithWishlist([createBook(1)]);
+
+    await user.click(screen.getByRole('button', { name: '찜한 도서 1 찜 해제' }));
+    const dialog = screen.getByRole('dialog');
+
+    // 확인창 안쪽(제목) 클릭은 닫지 않음
+    await user.click(within(dialog).getByRole('heading', { name: '이 책을 찜 목록에서 삭제할까요?' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    // 브라우저에서 ::backdrop을 누르면 이벤트 대상이 dialog 자신이 됨
+    await user.click(dialog);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(useWishlistStore.getState().wishlist).toHaveLength(1);
+  });
+
   it('상세보기에서도 확인 후 마지막 책을 해제하면 빈 목록을 표시한다', async () => {
     const user = userEvent.setup();
     renderWithWishlist([createBook(1)]);

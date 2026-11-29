@@ -26,7 +26,7 @@ function BookThumbnail({ src, title, isLiked, onToggleLike, size }: BookThumbnai
         onClick={onToggleLike}
         aria-label={isLiked ? `${title} 찜 해제` : `${title} 찜하기`}
         aria-pressed={isLiked}
-        className={`absolute transition-transform active:scale-90 ${style.heart}`}
+        className={`absolute cursor-pointer ${style.heart}`}
       >
         {isLiked ? (
           <HeartFillIcon className="size-full text-red" />
