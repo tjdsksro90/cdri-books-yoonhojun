@@ -18,6 +18,16 @@ const book: Book = {
 };
 
 describe('toBookItem', () => {
+  it('누락된 API 필드는 대체 문구와 null 가격으로 변환한다', () => {
+    const incomplete = { ...book, title: null, authors: null, contents: null, price: undefined } as unknown as Book;
+    expect(toBookItem(incomplete)).toMatchObject({
+      title: '제목 정보 없음', author: '저자 정보 없음',
+      description: '등록된 책 소개가 없습니다.', price: null,
+    });
+    expect(toBookItem({ ...book, title: ' ', authors: [], price: -1 }).price).toBeNull();
+    expect(toBookItem({ ...book, price: 0 }).price).toBe(0);
+  });
+
   it('API 응답을 화면에서 쓰는 형태로 바꾼다', () => {
     expect(toBookItem(book)).toEqual({
       id: '8954608647 9788954608640-https://search.daum.net/book',

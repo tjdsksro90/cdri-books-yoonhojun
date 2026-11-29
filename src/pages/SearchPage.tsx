@@ -1,4 +1,5 @@
 import BookList from '@/components/book/BookList';
+import BookListSkeleton from '@/components/book/BookListSkeleton';
 import EmptyState from '@/components/common/EmptyState';
 import ResultCount from '@/components/common/ResultCount';
 import BookSearchForm from '@/components/search/BookSearchForm';
@@ -30,7 +31,7 @@ function SearchPage() {
 
   const renderResult = () => {
     if (isLoading) {
-      return <p className="mt-20 text-center text-caption text-text-secondary md:mt-30">검색 중입니다...</p>;
+      return <div className="mt-9"><BookListSkeleton /></div>;
     }
 
     if (isError && !data) {
@@ -55,9 +56,7 @@ function SearchPage() {
 
         <div ref={loadMoreRef} aria-hidden="true" />
         {isFetchingNextPage && (
-          <p role="status" className="py-8 text-center text-caption text-text-secondary">
-            다음 도서를 불러오는 중입니다...
-          </p>
+          <BookListSkeleton count={3} label="다음 도서를 불러오는 중입니다..." />
         )}
         {isFetchNextPageError && (
           <div className="flex flex-col items-center gap-3 py-8">

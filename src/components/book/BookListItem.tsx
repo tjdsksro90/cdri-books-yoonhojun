@@ -10,11 +10,16 @@ interface BookListItemProps {
 
 const TRANSITION_DURATION = 300;
 
-function formatPrice(price: number) {
-  return `${price.toLocaleString()}원`;
+function formatPrice(price: number | null) {
+  return typeof price === 'number' && Number.isFinite(price) && price >= 0
+    ? `${price.toLocaleString()}원`
+    : '가격 정보 없음';
 }
 
 function BookListItem({ book }: BookListItemProps) {
+  const title = book.title?.trim() || '제목 정보 없음';
+  const author = book.author?.trim() || '저자 정보 없음';
+  const description = book.description?.trim() || '등록된 책 소개가 없습니다.';
   const [isOpen, setIsOpen] = useState(false);
   const isLiked = useIsWishlisted(book.id);
   const toggleWishlist = useWishlistStore((state) => state.toggleWishlist);
@@ -100,15 +105,15 @@ function BookListItem({ book }: BookListItemProps) {
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 md:h-25 md:flex-nowrap md:gap-0 md:py-0 md:pr-4 md:pl-12">
       <BookThumbnail
         src={book.thumbnail}
-        title={book.title}
+        title={title}
         isLiked={isLiked}
         onToggleLike={() => toggleWishlist(book)}
         size="small"
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 md:ml-12 md:flex-row md:items-center md:gap-4">
-        <h3 className="min-w-0 truncate text-title3 text-text-primary">{book.title}</h3>
-        <p className="truncate text-body2 text-text-secondary md:max-w-[30%] md:shrink-0">{book.author}</p>
+        <h3 className="min-w-0 truncate text-title3 text-text-primary">{title}</h3>
+        <p className="truncate text-body2 text-text-secondary md:max-w-[30%] md:shrink-0">{author}</p>
       </div>
 
       <p className="shrink-0 text-title3 text-text-primary md:ml-6">{formatPrice(book.salePrice ?? book.price)}</p>
@@ -129,7 +134,7 @@ function BookListItem({ book }: BookListItemProps) {
       <div className="self-center lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start">
         <BookThumbnail
           src={book.thumbnail}
-          title={book.title}
+          title={title}
           isLiked={isLiked}
           onToggleLike={() => toggleWishlist(book)}
           size="large"
@@ -138,12 +143,12 @@ function BookListItem({ book }: BookListItemProps) {
 
       <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:pt-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <h3 className="text-[18px] leading-[26px] font-bold break-keep text-text-primary">{book.title}</h3>
-          <p className="text-[14px] leading-[22px] font-medium text-text-subtitle">{book.author}</p>
+          <h3 className="text-[18px] leading-[26px] font-bold break-keep text-text-primary">{title}</h3>
+          <p className="text-[14px] leading-[22px] font-medium text-text-subtitle">{author}</p>
         </div>
 
         <h4 className="mt-4 text-[14px] leading-[26px] font-bold text-text-primary">책 소개</h4>
-        <p className="mt-3 text-small leading-4 break-all text-text-primary">{book.description}</p>
+        <p className="mt-3 text-small leading-4 break-all text-text-primary">{description}</p>
       </div>
 
       <div className="flex flex-col items-end lg:col-start-3 lg:row-start-3">

@@ -10,6 +10,13 @@ const book: BookItemData = {
   salePrice: null, description: '', thumbnail: '', url: 'https://example.com/book',
 };
 
+it('가격이 없는 정상 도서도 저장 후 복원한다', async () => {
+  const unpriced = { ...book, price: null };
+  useWishlistStore.getState().toggleWishlist(unpriced);
+  await useWishlistStore.persist.rehydrate();
+  expect(useWishlistStore.getState().wishlist).toEqual([unpriced]);
+});
+
 it('불완전한 저장 항목은 제외하고 정상 찜 도서는 화면에 표시한다', async () => {
   localStorage.setItem('book-wishlist', JSON.stringify({
     state: { wishlist: [book, { id: 'broken' }, { ...book, id: 'bad-price', price: '15000' },

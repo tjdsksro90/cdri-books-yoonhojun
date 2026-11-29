@@ -38,6 +38,31 @@ afterEach(() => {
 });
 
 describe('SearchPage', () => {
+  it('첫 검색과 추가 로딩에 스켈레톤을 표시하고 기존 결과는 유지한다', async () => {
+    const user = userEvent.setup();
+    let resolveFirst!: (value: BookSearchResponse) => void;
+    let resolveNext!: (value: BookSearchResponse) => void;
+    searchBooksMock
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveFirst = resolve; }))
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveNext = resolve; }));
+    renderWithProviders(<SearchPage />);
+    await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
+    expect(screen.getByRole('status', { name: '검색 중입니다...' })).toBeInTheDocument();
+    await act(async () => { resolveFirst(mockResponse); });
+    await screen.findByText('노르웨이의 숲');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    act(() => triggerIntersection());
+    expect(await screen.findByRole('status', { name: '다음 도서를 불러오는 중입니다...' })).toBeInTheDocument();
+    expect(screen.getByText('노르웨이의 숲')).toBeInTheDocument();
+    await act(async () => {
+      resolveNext({ ...mockResponse, meta: { ...mockResponse.meta, is_end: true },
+        documents: [{ ...mockResponse.documents[0], title: '추가 도서', url: 'https://example.com/next' }] });
+    });
+    await screen.findByText('추가 도서');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
   it('검색 실패 후 같은 검색어를 제출하면 다시 요청한다', async () => {
     const user = userEvent.setup();
     searchBooksMock.mockRejectedValueOnce(new Error('temporary failure')).mockResolvedValue(mockResponse);

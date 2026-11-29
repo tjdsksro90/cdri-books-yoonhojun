@@ -25,6 +25,17 @@ function renderItem(data: BookItemData = book) {
 }
 
 describe('BookListItem', () => {
+  it('정보가 없는 도서는 접힌 화면과 상세 화면에 대체 문구를 표시한다', async () => {
+    const user = userEvent.setup();
+    renderItem({ ...book, title: ' ', author: '', description: '', price: null, salePrice: null });
+    expect(screen.getByText('제목 정보 없음')).toBeInTheDocument();
+    expect(screen.getByText('저자 정보 없음')).toBeInTheDocument();
+    expect(screen.getByText('가격 정보 없음')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '상세보기' }));
+    expect(screen.getByText('등록된 책 소개가 없습니다.')).toBeInTheDocument();
+    expect(screen.getByText('가격 정보 없음')).toBeInTheDocument();
+  });
+
   it('접힌 상태에서 제목, 저자, 할인가를 보여준다', () => {
     renderItem();
 

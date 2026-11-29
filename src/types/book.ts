@@ -39,7 +39,7 @@ export interface BookItemData {
   id: string;
   title: string;
   author: string;
-  price: number;
+  price: number | null;
   salePrice: number | null;
   description: string;
   thumbnail: string;

@@ -14,7 +14,7 @@ function isBookItem(value: unknown): value is BookItemData {
     typeof book.id === 'string' &&
     typeof book.title === 'string' &&
     typeof book.author === 'string' &&
-    typeof book.price === 'number' && Number.isFinite(book.price) &&
+    (book.price === null || (typeof book.price === 'number' && Number.isFinite(book.price))) &&
     (book.salePrice === null || (typeof book.salePrice === 'number' && Number.isFinite(book.salePrice))) &&
     typeof book.description === 'string' &&
     typeof book.thumbnail === 'string' &&
