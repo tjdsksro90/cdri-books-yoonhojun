@@ -1,7 +1,7 @@
 import { Route, Routes } from 'react-router'
-import Layout from './components/layout/Layout'
-import SearchPage from './pages/SearchPage'
-import WishlistPage from './pages/WishlistPage'
+import Layout from '@/components/layout/Layout'
+import SearchPage from '@/pages/SearchPage'
+import WishlistPage from '@/pages/WishlistPage'
 
 function App() {
   return (

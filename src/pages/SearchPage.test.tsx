@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import SearchPage from './SearchPage'
+import SearchPage from '@/pages/SearchPage'
 
 describe('SearchPage 초기 화면', () => {
   it('검색창과 상세검색 버튼을 보여준다', () => {

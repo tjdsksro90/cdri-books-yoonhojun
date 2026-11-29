@@ -1,8 +1,8 @@
-import BookList from '../components/book/BookList'
-import EmptyState from '../components/common/EmptyState'
-import ResultCount from '../components/common/ResultCount'
-import SearchBox from '../components/search/SearchBox'
-import { DUMMY_BOOKS } from '../data/dummyBooks'
+import BookList from '@/components/book/BookList'
+import EmptyState from '@/components/common/EmptyState'
+import ResultCount from '@/components/common/ResultCount'
+import SearchBox from '@/components/search/SearchBox'
+import { DUMMY_BOOKS } from '@/data/dummyBooks'
 
 function SearchPage() {
   const books = DUMMY_BOOKS

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import BookListItem, { type BookItemData } from './BookListItem'
+import BookListItem, { type BookItemData } from '@/components/book/BookListItem'
 
 const book: BookItemData = {
   id: '1',

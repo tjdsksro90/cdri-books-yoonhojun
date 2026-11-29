@@ -1,5 +1,5 @@
-import HeartFillIcon from '../icons/HeartFillIcon'
-import HeartLineIcon from '../icons/HeartLineIcon'
+import HeartFillIcon from '@/components/icons/HeartFillIcon'
+import HeartLineIcon from '@/components/icons/HeartLineIcon'
 
 interface BookThumbnailProps {
   src: string

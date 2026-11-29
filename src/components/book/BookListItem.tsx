@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import ChevronDownIcon from '../icons/ChevronDownIcon';
-import BookThumbnail from './BookThumbnail';
+import ChevronDownIcon from '@/components/icons/ChevronDownIcon';
+import BookThumbnail from '@/components/book/BookThumbnail';
 
 export interface BookItemData {
   id: string;

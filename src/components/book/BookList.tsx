@@ -1,4 +1,4 @@
-import BookListItem, { type BookItemData } from './BookListItem'
+import BookListItem, { type BookItemData } from '@/components/book/BookListItem'
 
 interface BookListProps {
   books: BookItemData[]

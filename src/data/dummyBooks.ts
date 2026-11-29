@@ -1,4 +1,4 @@
-import type { BookItemData } from '../components/book/BookListItem'
+import type { BookItemData } from '@/components/book/BookListItem'
 
 // API 연동 전 퍼블리싱 확인용 더미 데이터
 export const DUMMY_BOOKS: BookItemData[] = [
