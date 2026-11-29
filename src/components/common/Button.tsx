@@ -21,7 +21,7 @@ const SIZE_STYLE: Record<ButtonSize, string> = {
 };
 
 function buttonStyles({ variant = 'primary', size = 'lg', className = '' }: ButtonStyleProps & { className?: string }) {
-  return `inline-flex items-center justify-center rounded-lg ${VARIANT_STYLE[variant]} ${SIZE_STYLE[size]} ${className}`;
+  return `inline-flex items-center justify-center whitespace-nowrap rounded-lg ${VARIANT_STYLE[variant]} ${SIZE_STYLE[size]} ${className}`;
 }
 
 function Button({ variant, size, className, type = 'button', ...props }: ComponentProps<'button'> & ButtonStyleProps) {

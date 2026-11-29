@@ -51,7 +51,7 @@ function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
         variant="gray"
         aria-expanded={isOpen}
         onClick={handleToggle}
-        className="flex-1 cursor-pointer gap-[5px] md:w-[115px] md:flex-none"
+        className="flex-1 cursor-pointer gap-[5px] px-0! md:w-[115px] md:flex-none"
       >
         상세보기
         <ChevronDownIcon className={`text-ui-gray ${isOpen ? 'rotate-180' : ''}`} />
