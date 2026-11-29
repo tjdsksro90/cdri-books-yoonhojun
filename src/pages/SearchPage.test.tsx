@@ -111,4 +111,26 @@ describe('SearchPage 무한 스크롤', () => {
 
     expect(searchBooksMock).toHaveBeenCalledTimes(1);
   });
+
+  it('다음 페이지만 실패하면 기존 목록은 유지하고 다시 시도할 수 있다', async () => {
+    const user = userEvent.setup();
+    searchBooksMock.mockImplementation(async ({ page = 1 }) => {
+      if (page === 2) throw new Error('도서 검색에 실패했습니다. (500)');
+      return createPage(page, false);
+    });
+    renderWithProviders(<SearchPage />);
+
+    await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
+    expect(await screen.findByText('1페이지 도서')).toBeInTheDocument();
+
+    act(() => triggerIntersection());
+
+    expect(await screen.findByText('다음 도서를 불러오지 못했습니다.')).toBeInTheDocument();
+    expect(screen.getByText('1페이지 도서')).toBeInTheDocument();
+
+    searchBooksMock.mockImplementation(async ({ page = 1 }) => createPage(page, page === 2));
+    await user.click(screen.getByRole('button', { name: '다시 시도' }));
+
+    expect(await screen.findByText('2페이지 도서')).toBeInTheDocument();
+  });
 });

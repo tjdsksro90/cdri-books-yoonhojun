@@ -9,13 +9,14 @@ import type { BookSearchParams } from '@/types/book';
 
 function SearchPage() {
   const [searchParams, setSearchParams] = useState<BookSearchParams | null>(null);
-  const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useBookSearch(searchParams);
+  const { data, isLoading, isError, isFetchNextPageError, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useBookSearch(searchParams);
 
   const books = data?.books ?? [];
 
   const loadMoreRef = useInfiniteScroll<HTMLDivElement>({
     onIntersect: fetchNextPage,
-    enabled: hasNextPage && !isFetchingNextPage,
+    enabled: hasNextPage && !isFetchingNextPage && !isFetchNextPageError,
   });
 
   const renderResult = () => {
@@ -23,7 +24,7 @@ function SearchPage() {
       return <p className="mt-20 text-center text-caption text-text-secondary md:mt-30">검색 중입니다...</p>;
     }
 
-    if (isError) {
+    if (isError && !data) {
       return (
         <div className="mt-20 md:mt-30">
           <EmptyState message="검색 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요." />
@@ -48,6 +49,18 @@ function SearchPage() {
           <p role="status" className="py-8 text-center text-caption text-text-secondary">
             다음 도서를 불러오는 중입니다...
           </p>
+        )}
+        {isFetchNextPageError && (
+          <div className="flex flex-col items-center gap-3 py-8">
+            <p className="text-caption text-text-secondary">다음 도서를 불러오지 못했습니다.</p>
+            <button
+              type="button"
+              onClick={() => fetchNextPage()}
+              className="rounded-lg border border-text-subtitle px-4 py-2 text-body2 text-text-secondary"
+            >
+              다시 시도
+            </button>
+          </div>
         )}
       </div>
     );

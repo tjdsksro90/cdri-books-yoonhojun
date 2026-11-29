@@ -46,6 +46,9 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }:
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // 한글 입력 중(조합 중)에는 keydown이 한 번 더 발생해서 화살표가 두 칸씩 이동하는 문제가 있어 무시
+    if (event.nativeEvent.isComposing) return;
+
     if (event.key === 'Escape') {
       closeHistory();
       return;
@@ -96,7 +99,11 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }:
           aria-activedescendant={activeIndex >= 0 ? `${HISTORY_LIST_ID}-${activeIndex}` : undefined}
           autoComplete="off"
           value={value}
-          onChange={(event) => onValueChange(event.target.value)}
+          onChange={(event) => {
+            onValueChange(event.target.value);
+            // 화살표로 기록을 고른 뒤 새로 입력하면, Enter 시 입력한 검색어로 검색되도록 선택 해제
+            setActiveIndex(-1);
+          }}
           // 이미 포커스된 상태에서 다시 눌러도 열리도록 focus와 click 둘 다 처리
           onFocus={openHistory}
           onClick={() => setIsOpen(true)}

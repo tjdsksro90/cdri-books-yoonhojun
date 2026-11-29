@@ -22,14 +22,14 @@ describe('BookSearchForm - 검색 기록', () => {
     await user.click(input);
 
     expect(screen.getByRole('listbox', { name: '최근 검색어' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '하루키' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: '하루키' })).toBeInTheDocument();
   });
 
   it('검색 기록을 누르면 해당 검색어로 검색한다', async () => {
     const { user, input, onSearch } = setup(['하루키']);
 
     await user.click(input);
-    await user.click(screen.getByRole('button', { name: '하루키' }));
+    await user.click(screen.getByRole('option', { name: '하루키' }));
 
     expect(onSearch).toHaveBeenCalledWith({ query: '하루키' });
     expect(input).toHaveValue('하루키');
@@ -41,8 +41,8 @@ describe('BookSearchForm - 검색 기록', () => {
     await user.click(input);
     await user.click(screen.getByRole('button', { name: '하루키 검색 기록 삭제' }));
 
-    expect(screen.queryByRole('button', { name: '하루키' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '노르웨이의 숲' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: '하루키' })).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: '노르웨이의 숲' })).toBeInTheDocument();
   });
 
   it('검색 후 포커스가 남아 있는 검색창을 다시 누르면 검색 기록이 열린다', async () => {
@@ -68,10 +68,37 @@ describe('BookSearchForm - 검색 기록', () => {
     expect(screen.getByRole('listbox', { name: '최근 검색어' })).toBeInTheDocument();
 
     await user.keyboard('{ArrowDown}{ArrowDown}');
-    expect(screen.getByRole('option', { name: /노르웨이의 숲/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('option', { name: '노르웨이의 숲' })).toHaveAttribute('aria-selected', 'true');
 
     await user.keyboard('{Enter}');
     expect(onSearch).toHaveBeenCalledWith({ query: '노르웨이의 숲' });
+  });
+
+  it('검색 기록 행의 빈 공간을 눌러도 검색하고, X는 검색하지 않고 삭제만 한다', async () => {
+    const { user, input, onSearch } = setup(['하루키', '노르웨이의 숲']);
+
+    await user.click(input);
+    await user.click(screen.getByRole('button', { name: '노르웨이의 숲 검색 기록 삭제' }));
+
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(screen.queryByRole('option', { name: '노르웨이의 숲' })).not.toBeInTheDocument();
+
+    // 글자가 아닌 행(li) 자체를 클릭
+    await user.click(screen.getByRole('option', { name: '하루키' }));
+
+    expect(onSearch).toHaveBeenCalledWith({ query: '하루키' });
+  });
+
+  it('화살표로 기록을 고른 뒤 새로 입력하면 입력한 검색어로 검색한다', async () => {
+    const { user, input, onSearch } = setup(['하루키']);
+
+    await user.click(input);
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('option', { name: '하루키' })).toHaveAttribute('aria-selected', 'true');
+
+    await user.type(input, '민음사{Enter}');
+
+    expect(onSearch).toHaveBeenCalledWith({ query: '민음사' });
   });
 });
 
@@ -116,5 +143,17 @@ describe('BookSearchForm - 상세 검색', () => {
 
     expect(screen.getByRole('button', { name: '검색 조건: 제목' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: '상세 검색어' })).toHaveValue('');
+  });
+
+  it('검색 조건 목록이 열린 상태에서 검색어 입력칸을 누르면 목록이 닫힌다', async () => {
+    const { user } = setup();
+
+    await user.click(screen.getByRole('button', { name: '상세검색' }));
+    await user.click(screen.getByRole('button', { name: '검색 조건: 제목' }));
+    expect(screen.getByRole('listbox', { name: '검색 조건' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('textbox', { name: '상세 검색어' }));
+
+    expect(screen.queryByRole('listbox', { name: '검색 조건' })).not.toBeInTheDocument();
   });
 });

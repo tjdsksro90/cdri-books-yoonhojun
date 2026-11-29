@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ChevronDownIcon from '@/components/icons/ChevronDownIcon';
 import type { SearchTarget } from '@/types/book';
 
@@ -15,6 +15,19 @@ interface TargetSelectProps {
 
 function TargetSelect({ value, onChange }: TargetSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // 셀렉트 밖(팝업 안의 입력칸 등)을 누르면 옵션 목록을 닫음
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleMouseDown = (event: MouseEvent) => {
+      if (!wrapperRef.current?.contains(event.target as Node)) setIsOpen(false);
+    };
+    document.addEventListener('mousedown', handleMouseDown);
+
+    return () => document.removeEventListener('mousedown', handleMouseDown);
+  }, [isOpen]);
 
   const selected = TARGET_OPTIONS.find((option) => option.value === value);
   const options = TARGET_OPTIONS.filter((option) => option.value !== value);
@@ -25,7 +38,7 @@ function TargetSelect({ value, onChange }: TargetSelectProps) {
   };
 
   return (
-    <div className="relative w-25 shrink-0">
+    <div ref={wrapperRef} className="relative w-25 shrink-0">
       <button
         type="button"
         aria-haspopup="listbox"
