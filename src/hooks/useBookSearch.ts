@@ -24,7 +24,7 @@ function selectBooks(data: InfiniteData<BookSearchResponse>) {
 export function useBookSearch(params: BookSearchParams | null) {
   return useInfiniteQuery({
     queryKey: ['books', params?.query, params?.target],
-    queryFn: ({ pageParam }) => searchBooks({ ...params!, page: pageParam }),
+    queryFn: ({ pageParam, signal }) => searchBooks({ ...params!, page: pageParam }, signal),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.meta.is_end || allPages.length >= MAX_PAGE) return undefined;

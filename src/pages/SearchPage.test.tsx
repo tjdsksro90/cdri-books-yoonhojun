@@ -74,7 +74,7 @@ describe('SearchPage', () => {
 
     expect(await screen.findByText('노르웨이의 숲')).toBeInTheDocument();
     expect(searchBooksMock).toHaveBeenCalledTimes(2);
-    expect(searchBooksMock).toHaveBeenLastCalledWith({ query: '하루키', page: 1 });
+    expect(searchBooksMock).toHaveBeenLastCalledWith({ query: '하루키', page: 1 }, expect.any(AbortSignal));
   });
 
   it('실패 후 검색어를 바꾸면 새 검색어로 요청한다', async () => {
@@ -88,7 +88,7 @@ describe('SearchPage', () => {
     await user.type(input, '하루키{Enter}');
 
     expect(await screen.findByText('노르웨이의 숲')).toBeInTheDocument();
-    expect(searchBooksMock).toHaveBeenLastCalledWith({ query: '하루키', page: 1 });
+    expect(searchBooksMock).toHaveBeenLastCalledWith({ query: '하루키', page: 1 }, expect.any(AbortSignal));
   });
 
   it('처음에는 검색하지 않고 결과 없음 화면을 보여준다', () => {
@@ -108,7 +108,7 @@ describe('SearchPage', () => {
 
     expect(await screen.findByText('노르웨이의 숲')).toBeInTheDocument();
     expect(screen.getByText('21')).toBeInTheDocument();
-    expect(searchBooksMock).toHaveBeenCalledWith({ query: '하루키', page: 1 });
+    expect(searchBooksMock).toHaveBeenCalledWith({ query: '하루키', page: 1 }, expect.any(AbortSignal));
   });
 
   it('공백만 입력하면 검색하지 않는다', async () => {
@@ -149,7 +149,7 @@ describe('SearchPage 무한 스크롤', () => {
 
     expect(await screen.findByText('2페이지 도서')).toBeInTheDocument();
     expect(screen.getByText('1페이지 도서')).toBeInTheDocument();
-    expect(searchBooksMock).toHaveBeenLastCalledWith({ query: '하루키', page: 2 });
+    expect(searchBooksMock).toHaveBeenLastCalledWith({ query: '하루키', page: 2 }, expect.any(AbortSignal));
   });
 
   it('마지막 페이지(is_end)면 더 이상 불러오지 않는다', async () => {

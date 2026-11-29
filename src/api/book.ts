@@ -9,7 +9,7 @@ export async function searchBooks({
   target,
   page = 1,
   size = PAGE_SIZE,
-}: BookSearchParams): Promise<BookSearchResponse> {
+}: BookSearchParams, signal?: AbortSignal): Promise<BookSearchResponse> {
   const params = new URLSearchParams({
     query,
     page: String(page),
@@ -21,6 +21,7 @@ export async function searchBooks({
   }
 
   const response = await fetch(`${BOOK_SEARCH_URL}?${params}`, {
+    signal,
     headers: {
       Authorization: `KakaoAK ${import.meta.env.VITE_KAKAO_REST_API_KEY}`,
     },
