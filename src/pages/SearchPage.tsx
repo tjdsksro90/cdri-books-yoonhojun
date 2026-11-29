@@ -2,12 +2,13 @@ import { useState } from 'react';
 import BookList from '@/components/book/BookList';
 import EmptyState from '@/components/common/EmptyState';
 import ResultCount from '@/components/common/ResultCount';
-import SearchBox from '@/components/search/SearchBox';
+import BookSearchForm from '@/components/search/BookSearchForm';
 import { useBookSearch } from '@/hooks/useBookSearch';
+import type { BookSearchParams } from '@/types/book';
 
 function SearchPage() {
-  const [query, setQuery] = useState('');
-  const { data, isLoading, isError } = useBookSearch(query);
+  const [searchParams, setSearchParams] = useState<BookSearchParams | null>(null);
+  const { data, isLoading, isError } = useBookSearch(searchParams);
 
   const books = data?.books ?? [];
 
@@ -44,7 +45,7 @@ function SearchPage() {
       <h1 className="text-title2 text-text-title">도서 검색</h1>
 
       <div className="mt-7">
-        <SearchBox onSearch={setQuery} />
+        <BookSearchForm onSearch={setSearchParams} />
       </div>
 
       <div className="mt-6">
