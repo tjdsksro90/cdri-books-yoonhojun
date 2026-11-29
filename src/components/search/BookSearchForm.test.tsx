@@ -119,6 +119,32 @@ describe('BookSearchForm - 검색 기록', () => {
 });
 
 describe('BookSearchForm - 상세 검색', () => {
+  it('유효한 상세검색을 제출하면 일반 검색창의 이전 오류도 해제한다', async () => {
+    const { user, input, onSearch } = setup();
+    await user.type(input, '{Enter}');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+
+    await user.click(screen.getByRole('button', { name: '상세검색' }));
+    await user.type(screen.getByRole('textbox', { name: '상세 검색어' }), '하루키{Enter}');
+
+    expect(onSearch).toHaveBeenCalledWith({ query: '하루키', target: 'title' });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-invalid', 'false');
+    expect(input).not.toHaveAttribute('aria-describedby');
+    expect(input).toHaveValue('');
+  });
+
+  it('상세검색을 열었다가 취소한 경우에는 일반 검색 오류를 유지한다', async () => {
+    const { user, input, onSearch } = setup();
+    await user.type(input, '{Enter}');
+    await user.click(screen.getByRole('button', { name: '상세검색' }));
+    await user.click(screen.getByRole('button', { name: '상세 검색 닫기' }));
+
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('검색어를 입력해주세요.');
+  });
+
   it.each(['', '   '])('상세검색의 빈 검색어(%j)는 팝업을 유지하고 오류를 표시한다', async (value) => {
     const { user, onSearch } = setup();
     await user.click(screen.getByRole('button', { name: '상세검색' }));

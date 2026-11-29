@@ -8,13 +8,14 @@ interface SearchBoxProps {
   onSearch: (keyword: string) => void;
   history: string[];
   onRemoveHistory: (keyword: string) => void;
+  hasError: boolean;
+  onErrorChange: (hasError: boolean) => void;
 }
 
 const HISTORY_LIST_ID = 'search-history-list';
 
-function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }: SearchBoxProps) {
+function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, hasError, onErrorChange }: SearchBoxProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [hasError, setHasError] = useState(false);
   const errorId = useId();
   // 키보드 화살표로 선택 중인 검색 기록 위치 (-1이면 선택 없음)
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -34,12 +35,12 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }:
   const search = (keyword: string) => {
     const trimmed = keyword.trim();
     if (!trimmed) {
-      setHasError(true);
+      onErrorChange(true);
       closeHistory();
       return;
     }
 
-    setHasError(false);
+    onErrorChange(false);
     onValueChange(trimmed);
     onSearch(trimmed);
     closeHistory();
@@ -109,7 +110,7 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }:
           autoComplete="off"
           value={value}
           onChange={(event) => {
-            setHasError(false);
+            onErrorChange(false);
             onValueChange(event.target.value);
             // 화살표로 기록을 고른 뒤 새로 입력하면, Enter 시 입력한 검색어로 검색되도록 선택 해제
             setActiveIndex(-1);

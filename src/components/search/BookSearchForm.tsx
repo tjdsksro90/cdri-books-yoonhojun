@@ -22,6 +22,8 @@ function BookSearchForm({ onSearch }: BookSearchFormProps) {
 
   // 팝업 열림 여부는 이 화면 안에서만 쓰는 UI 상태라 useState로 관리
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  // 검색 방식이 바뀔 때도 초기화할 수 있도록 폼에서 오류 상태를 관리한다.
+  const [hasKeywordError, setHasKeywordError] = useState(false);
 
   const handleSearch = (value: string) => {
     addHistory(value);
@@ -37,6 +39,7 @@ function BookSearchForm({ onSearch }: BookSearchFormProps) {
     // 검색 기록에는 검색어만 남기고 검색 조건(제목/저자명/출판사)은 저장하지 않음
     addHistory(query);
     setKeyword('');
+    setHasKeywordError(false);
     setIsDetailOpen(false);
     onSearch({ query, target: detail.target });
   };
@@ -49,6 +52,8 @@ function BookSearchForm({ onSearch }: BookSearchFormProps) {
         onSearch={handleSearch}
         history={history}
         onRemoveHistory={removeHistory}
+        hasError={hasKeywordError}
+        onErrorChange={setHasKeywordError}
       />
 
       <div className="relative shrink-0">
