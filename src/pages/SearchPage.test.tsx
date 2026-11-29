@@ -12,11 +12,11 @@ describe('SearchPage 초기 화면', () => {
     expect(screen.getByRole('button', { name: '상세검색' })).toBeInTheDocument()
   })
 
-  it('검색 결과 0건과 결과 없음 문구를 보여준다', () => {
+  it('더미 데이터 개수와 책 목록을 보여준다', () => {
     render(<SearchPage />)
 
     expect(screen.getByText('도서 검색 결과')).toBeInTheDocument()
-    expect(screen.getByText('0')).toBeInTheDocument()
-    expect(screen.getByText('검색된 결과가 없습니다.')).toBeInTheDocument()
+    expect(screen.getByText('3')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
   })
 })
