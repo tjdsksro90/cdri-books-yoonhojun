@@ -102,4 +102,19 @@ describe('BookListItem', () => {
 
     expect(JSON.parse(localStorage.getItem('book-wishlist')!).state.wishlist).toEqual([book]);
   });
+
+  it('상세보기 전환 시 썸네일·제목은 깜빡이지 않고, 새로 나타나는 내용만 서서히 나타난다', async () => {
+    const user = userEvent.setup();
+    renderItem();
+
+    // 처음 목록이 그려질 때는 페이드 효과가 없음
+    expect(document.querySelector('.animate-fade-in')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '상세보기' }));
+
+    const heart = screen.getByRole('button', { name: '테스트 도서 찜하기' });
+    expect(heart.closest('.animate-fade-in')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '테스트 도서' }).closest('.animate-fade-in')).not.toBeInTheDocument();
+    expect(screen.getByText('책 소개').closest('.animate-fade-in')).toBeInTheDocument();
+  });
 });
