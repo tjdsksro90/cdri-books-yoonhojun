@@ -1,0 +1,25 @@
+import SearchIcon from '../icons/SearchIcon'
+
+function SearchBox() {
+  return (
+    <div className="flex items-center gap-3 md:gap-4">
+      <label className="flex h-[50px] flex-1 items-center gap-[11px] rounded-full bg-light-gray p-2.5 md:w-120 md:flex-none">
+        <SearchIcon className="shrink-0 text-text-primary" />
+        <input
+          type="text"
+          placeholder="검색어를 입력하세요"
+          className="w-full bg-transparent text-caption text-black outline-none placeholder:text-text-subtitle"
+        />
+      </label>
+
+      <button
+        type="button"
+        className="shrink-0 rounded-lg border border-text-subtitle px-2.5 py-[5px] text-body2 leading-6 text-text-subtitle"
+      >
+        상세검색
+      </button>
+    </div>
+  )
+}
+
+export default SearchBox
