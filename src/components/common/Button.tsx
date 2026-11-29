@@ -31,10 +31,13 @@ function buttonStyles({
   variant = 'primary',
   size = 'lg',
   hover = true,
+  disabled = false,
   className = '',
-}: ButtonStyleProps & { className?: string }) {
-  const hoverStyle = hover ? `cursor-pointer transition-colors ${VARIANT_HOVER_STYLE[variant]}` : '';
-  return `inline-flex items-center justify-center whitespace-nowrap rounded-lg ${VARIANT_STYLE[variant]} ${SIZE_STYLE[size]} ${hoverStyle} ${className}`;
+}: ButtonStyleProps & { className?: string; disabled?: boolean }) {
+  const isHoverable = hover && !disabled;
+  const cursorStyle = disabled ? 'cursor-not-allowed' : isHoverable ? 'cursor-pointer' : 'cursor-default';
+  const hoverStyle = isHoverable ? `transition-colors ${VARIANT_HOVER_STYLE[variant]}` : '';
+  return `inline-flex items-center justify-center whitespace-nowrap rounded-lg ${VARIANT_STYLE[variant]} ${SIZE_STYLE[size]} ${cursorStyle} ${hoverStyle} ${className}`;
 }
 
 function Button({
@@ -46,14 +49,11 @@ function Button({
   disabled,
   ...props
 }: ComponentProps<'button'> & ButtonStyleProps) {
-  const isHoverable = hover !== false && !disabled;
-  const disabledStyle = disabled ? 'cursor-not-allowed' : '';
-
   return (
     <button
       type={type}
       disabled={disabled}
-      className={`${buttonStyles({ variant, size, hover: isHoverable, className })} ${disabledStyle}`}
+      className={buttonStyles({ variant, size, hover, disabled, className })}
       {...props}
     />
   );
