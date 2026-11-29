@@ -1,18 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ChevronDownIcon from '@/components/icons/ChevronDownIcon';
 import BookThumbnail from '@/components/book/BookThumbnail';
-
-export interface BookItemData {
-  id: string;
-  title: string;
-  author: string;
-  price: number;
-  salePrice: number | null;
-  description: string;
-  thumbnail: string;
-  url: string;
-  isLiked: boolean;
-}
+import type { BookItemData } from '@/types/book';
 
 interface BookListItemProps {
   book: BookItemData;

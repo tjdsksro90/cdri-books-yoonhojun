@@ -1,7 +1,8 @@
-import BookListItem, { type BookItemData } from '@/components/book/BookListItem'
+import BookListItem from '@/components/book/BookListItem';
+import type { BookItemData } from '@/types/book';
 
 interface BookListProps {
-  books: BookItemData[]
+  books: BookItemData[];
 }
 
 function BookList({ books }: BookListProps) {
@@ -11,7 +12,7 @@ function BookList({ books }: BookListProps) {
         <BookListItem key={book.id} book={book} />
       ))}
     </ul>
-  )
+  );
 }
 
-export default BookList
+export default BookList;

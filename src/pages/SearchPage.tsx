@@ -1,35 +1,59 @@
-import BookList from '@/components/book/BookList'
-import EmptyState from '@/components/common/EmptyState'
-import ResultCount from '@/components/common/ResultCount'
-import SearchBox from '@/components/search/SearchBox'
-import { DUMMY_BOOKS } from '@/data/dummyBooks'
+import { useState } from 'react';
+import BookList from '@/components/book/BookList';
+import EmptyState from '@/components/common/EmptyState';
+import ResultCount from '@/components/common/ResultCount';
+import SearchBox from '@/components/search/SearchBox';
+import { useBookSearch } from '@/hooks/useBookSearch';
 
 function SearchPage() {
-  const books = DUMMY_BOOKS
+  const [query, setQuery] = useState('');
+  const { data, isLoading, isError } = useBookSearch(query);
+
+  const books = data?.books ?? [];
+
+  const renderResult = () => {
+    if (isLoading) {
+      return <p className="mt-20 text-center text-caption text-text-secondary md:mt-30">검색 중입니다...</p>;
+    }
+
+    if (isError) {
+      return (
+        <div className="mt-20 md:mt-30">
+          <EmptyState message="검색 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요." />
+        </div>
+      );
+    }
+
+    if (books.length === 0) {
+      return (
+        <div className="mt-20 md:mt-30">
+          <EmptyState message="검색된 결과가 없습니다." />
+        </div>
+      );
+    }
+
+    return (
+      <div className="mt-9">
+        <BookList books={books} />
+      </div>
+    );
+  };
 
   return (
     <section>
       <h1 className="text-title2 text-text-title">도서 검색</h1>
 
       <div className="mt-7">
-        <SearchBox />
+        <SearchBox onSearch={setQuery} />
       </div>
 
       <div className="mt-6">
-        <ResultCount label="도서 검색 결과" count={books.length} />
+        <ResultCount label="도서 검색 결과" count={data?.totalCount ?? 0} />
       </div>
 
-      {books.length > 0 ? (
-        <div className="mt-9">
-          <BookList books={books} />
-        </div>
-      ) : (
-        <div className="mt-20 md:mt-30">
-          <EmptyState message="검색된 결과가 없습니다." />
-        </div>
-      )}
+      {renderResult()}
     </section>
-  )
+  );
 }
 
-export default SearchPage
+export default SearchPage;
