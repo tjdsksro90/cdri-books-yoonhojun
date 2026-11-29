@@ -3,13 +3,6 @@ import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { MockIntersectionObserver } from '@/test/intersectionObserver';
 
-class ResizeObserverMock {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-
-globalThis.ResizeObserver ??= ResizeObserverMock as unknown as typeof ResizeObserver;
 globalThis.IntersectionObserver ??= MockIntersectionObserver as unknown as typeof IntersectionObserver;
 
 afterEach(() => {
