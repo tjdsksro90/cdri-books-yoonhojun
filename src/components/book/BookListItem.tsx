@@ -182,7 +182,10 @@ function BookListItem({ book }: BookListItemProps) {
       ref={itemRef}
       className="overflow-hidden border-b border-divider transition-[height] duration-300 ease-in-out motion-reduce:transition-none"
     >
-      <div key={isOpen ? 'open' : 'closed'} className="animate-fade-in motion-reduce:animate-none">
+      <div
+        key={isOpen ? 'open' : 'closed'}
+        className={hasToggledRef.current ? 'animate-fade-in motion-reduce:animate-none' : undefined}
+      >
         {isOpen ? detailContent : collapsedContent}
       </div>
     </li>
