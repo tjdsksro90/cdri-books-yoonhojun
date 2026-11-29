@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import BookListItem from '@/components/book/BookListItem';
+import { renderWithProviders } from '@/test/utils';
 import type { BookItemData } from '@/types/book';
 
 const book: BookItemData = {
@@ -13,11 +14,10 @@ const book: BookItemData = {
   description: '테스트 책 소개',
   thumbnail: '',
   url: 'https://example.com/book',
-  isLiked: false,
 };
 
 function renderItem(data: BookItemData = book) {
-  return render(
+  return renderWithProviders(
     <ul>
       <BookListItem book={data} />
     </ul>,
@@ -70,9 +70,25 @@ describe('BookListItem', () => {
     expect(screen.queryByText('할인가')).not.toBeInTheDocument();
   });
 
-  it('찜 여부에 따라 찜 버튼 상태가 바뀐다', () => {
-    renderItem({ ...book, isLiked: true });
+  it('하트를 누르면 찜하고, 다시 누르면 찜을 해제한다', async () => {
+    const user = userEvent.setup();
+    renderItem();
 
-    expect(screen.getByRole('button', { name: '찜 해제' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: '테스트 도서 찜하기' }));
+
+    expect(screen.getByRole('button', { name: '테스트 도서 찜 해제' })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(screen.getByRole('button', { name: '테스트 도서 찜 해제' }));
+
+    expect(screen.getByRole('button', { name: '테스트 도서 찜하기' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('찜하면 찜한 시점의 책 데이터를 localStorage에 저장한다', async () => {
+    const user = userEvent.setup();
+    renderItem();
+
+    await user.click(screen.getByRole('button', { name: '테스트 도서 찜하기' }));
+
+    expect(JSON.parse(localStorage.getItem('book-wishlist')!)).toEqual([book]);
   });
 });

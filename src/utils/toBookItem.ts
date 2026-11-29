@@ -13,6 +13,5 @@ export function toBookItem(book: Book): BookItemData {
     description: book.contents,
     thumbnail: book.thumbnail,
     url: book.url,
-    isLiked: false,
   };
 }

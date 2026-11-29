@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { searchBooks } from '@/api/book';
 import SearchPage from '@/pages/SearchPage';
 import { triggerIntersection } from '@/test/intersectionObserver';
-import { renderWithQueryClient } from '@/test/utils';
+import { renderWithProviders } from '@/test/utils';
 import type { BookSearchResponse } from '@/types/book';
 
 vi.mock('@/api/book', () => ({
@@ -39,7 +39,7 @@ afterEach(() => {
 
 describe('SearchPage', () => {
   it('처음에는 검색하지 않고 결과 없음 화면을 보여준다', () => {
-    renderWithQueryClient(<SearchPage />);
+    renderWithProviders(<SearchPage />);
 
     expect(screen.getByText('0')).toBeInTheDocument();
     expect(screen.getByText('검색된 결과가 없습니다.')).toBeInTheDocument();
@@ -49,7 +49,7 @@ describe('SearchPage', () => {
   it('검색어 입력 후 Enter를 누르면 검색 결과를 보여준다', async () => {
     const user = userEvent.setup();
     searchBooksMock.mockResolvedValue(mockResponse);
-    renderWithQueryClient(<SearchPage />);
+    renderWithProviders(<SearchPage />);
 
     await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
 
@@ -60,7 +60,7 @@ describe('SearchPage', () => {
 
   it('공백만 입력하면 검색하지 않는다', async () => {
     const user = userEvent.setup();
-    renderWithQueryClient(<SearchPage />);
+    renderWithProviders(<SearchPage />);
 
     await user.type(screen.getByRole('combobox', { name: '검색어' }), '   {Enter}');
 
@@ -70,7 +70,7 @@ describe('SearchPage', () => {
   it('검색에 실패하면 에러 문구를 보여준다', async () => {
     const user = userEvent.setup();
     searchBooksMock.mockRejectedValue(new Error('도서 검색에 실패했습니다. (401)'));
-    renderWithQueryClient(<SearchPage />);
+    renderWithProviders(<SearchPage />);
 
     await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
 
@@ -87,7 +87,7 @@ describe('SearchPage 무한 스크롤', () => {
   it('목록 끝이 화면에 보이면 다음 페이지를 불러와 이어 붙인다', async () => {
     const user = userEvent.setup();
     searchBooksMock.mockImplementation(async ({ page = 1 }) => createPage(page, page === 2));
-    renderWithQueryClient(<SearchPage />);
+    renderWithProviders(<SearchPage />);
 
     await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
     expect(await screen.findByText('1페이지 도서')).toBeInTheDocument();
@@ -102,7 +102,7 @@ describe('SearchPage 무한 스크롤', () => {
   it('마지막 페이지(is_end)면 더 이상 불러오지 않는다', async () => {
     const user = userEvent.setup();
     searchBooksMock.mockResolvedValue(createPage(1, true));
-    renderWithQueryClient(<SearchPage />);
+    renderWithProviders(<SearchPage />);
 
     await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
     expect(await screen.findByText('1페이지 도서')).toBeInTheDocument();

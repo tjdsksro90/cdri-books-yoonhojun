@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import App from '@/App';
-import { renderWithQueryClient } from '@/test/utils';
+import { renderWithProviders } from '@/test/utils';
 
 function renderApp(path = '/') {
-  return renderWithQueryClient(
+  return renderWithProviders(
     <MemoryRouter initialEntries={[path]}>
       <App />
     </MemoryRouter>,

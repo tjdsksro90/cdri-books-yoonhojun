@@ -28,7 +28,6 @@ describe('toBookItem', () => {
       description: '책 소개',
       thumbnail: 'https://search1.kakaocdn.net/thumb.jpg',
       url: 'https://search.daum.net/book',
-      isLiked: false,
     });
   });
 

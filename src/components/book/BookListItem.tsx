@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ChevronDownIcon from '@/components/icons/ChevronDownIcon';
 import BookThumbnail from '@/components/book/BookThumbnail';
+import { useWishlist } from '@/hooks/useWishlist';
 import type { BookItemData } from '@/types/book';
 
 interface BookListItemProps {
@@ -13,6 +14,8 @@ function formatPrice(price: number) {
 
 function BookListItem({ book }: BookListItemProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const { isWishlisted, toggleWishlist } = useWishlist();
+  const isLiked = isWishlisted(book.id);
   const [height, setHeight] = useState<number>();
 
   const contentRef = useRef<HTMLDivElement>(null);
@@ -70,7 +73,13 @@ function BookListItem({ book }: BookListItemProps) {
 
   const collapsedContent = (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 md:h-25 md:flex-nowrap md:gap-0 md:py-0 md:pr-4 md:pl-12">
-      <BookThumbnail src={book.thumbnail} title={book.title} isLiked={book.isLiked} size="small" />
+      <BookThumbnail
+        src={book.thumbnail}
+        title={book.title}
+        isLiked={isLiked}
+        onToggleLike={() => toggleWishlist(book)}
+        size="small"
+      />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 md:ml-12 md:flex-row md:items-center md:gap-4">
         <h3 className="truncate text-title3 text-text-primary">{book.title}</h3>
@@ -91,7 +100,13 @@ function BookListItem({ book }: BookListItemProps) {
       <div className="flex justify-end md:col-start-3 md:row-start-1 md:mt-0.5">{toggleButton}</div>
 
       <div className="self-center md:col-start-1 md:row-span-3 md:row-start-1 md:self-start">
-        <BookThumbnail src={book.thumbnail} title={book.title} isLiked={book.isLiked} size="large" />
+        <BookThumbnail
+          src={book.thumbnail}
+          title={book.title}
+          isLiked={isLiked}
+          onToggleLike={() => toggleWishlist(book)}
+          size="large"
+        />
       </div>
 
       <div className="md:col-start-2 md:row-span-3 md:row-start-1 md:pt-5">

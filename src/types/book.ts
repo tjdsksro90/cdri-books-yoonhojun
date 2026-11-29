@@ -44,5 +44,4 @@ export interface BookItemData {
   description: string;
   thumbnail: string;
   url: string;
-  isLiked: boolean;
 }
