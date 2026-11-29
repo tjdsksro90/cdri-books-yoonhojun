@@ -1,14 +1,14 @@
-import { useState } from 'react';
 import BookList from '@/components/book/BookList';
 import EmptyState from '@/components/common/EmptyState';
 import ResultCount from '@/components/common/ResultCount';
 import BookSearchForm from '@/components/search/BookSearchForm';
 import { useBookSearch } from '@/hooks/useBookSearch';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
-import type { BookSearchParams } from '@/types/book';
+import { useSearchStore } from '@/stores/searchStore';
 
 function SearchPage() {
-  const [searchParams, setSearchParams] = useState<BookSearchParams | null>(null);
+  const searchParams = useSearchStore((state) => state.searchParams);
+  const setSearchParams = useSearchStore((state) => state.setSearchParams);
   const { data, isLoading, isError, isFetchNextPageError, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useBookSearch(searchParams);
 

@@ -2,6 +2,7 @@ import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import WishlistPage from '@/pages/WishlistPage';
+import { useWishlistStore } from '@/stores/wishlistStore';
 import { triggerIntersection } from '@/test/intersectionObserver';
 import { renderWithProviders } from '@/test/utils';
 import type { BookItemData } from '@/types/book';
@@ -18,7 +19,7 @@ const createBook = (index: number): BookItemData => ({
 });
 
 function renderWithWishlist(books: BookItemData[]) {
-  localStorage.setItem('book-wishlist', JSON.stringify(books));
+  useWishlistStore.setState({ wishlist: books });
   return renderWithProviders(<WishlistPage />);
 }
 
@@ -30,7 +31,7 @@ describe('WishlistPage', () => {
     expect(screen.getByText('0')).toBeInTheDocument();
   });
 
-  it('localStorage에 저장된 찜 목록을 불러와 보여준다', () => {
+  it('저장된 찜 목록을 보여준다', () => {
     renderWithWishlist([createBook(1), createBook(2)]);
 
     expect(screen.getByText('찜한 도서 1')).toBeInTheDocument();
@@ -45,7 +46,7 @@ describe('WishlistPage', () => {
     await user.click(screen.getByRole('button', { name: '찜한 도서 1 찜 해제' }));
 
     expect(screen.queryByText('찜한 도서 1')).not.toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem('book-wishlist')!)).toHaveLength(1);
+    expect(JSON.parse(localStorage.getItem('book-wishlist')!).state.wishlist).toHaveLength(1);
   });
 
   it('10개씩 보여주고, 목록 끝이 보이면 다음 10개를 보여준다', () => {

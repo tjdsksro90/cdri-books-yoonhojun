@@ -89,6 +89,6 @@ describe('BookListItem', () => {
 
     await user.click(screen.getByRole('button', { name: '테스트 도서 찜하기' }));
 
-    expect(JSON.parse(localStorage.getItem('book-wishlist')!)).toEqual([book]);
+    expect(JSON.parse(localStorage.getItem('book-wishlist')!).state.wishlist).toEqual([book]);
   });
 });

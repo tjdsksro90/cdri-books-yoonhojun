@@ -1,9 +1,14 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import App from '@/App';
+import { searchBooks } from '@/api/book';
 import { renderWithProviders } from '@/test/utils';
+
+vi.mock('@/api/book', () => ({
+  searchBooks: vi.fn(),
+}));
 
 function renderApp(path = '/') {
   return renderWithProviders(
@@ -35,5 +40,38 @@ describe('App 라우팅', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: '내가 찜한 책' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '내가 찜한 책' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('찜 화면에 갔다가 돌아와도 검색어와 검색 결과가 유지된다', async () => {
+    const user = userEvent.setup();
+    vi.mocked(searchBooks).mockResolvedValue({
+      meta: { total_count: 1, pageable_count: 1, is_end: true },
+      documents: [
+        {
+          title: '노르웨이의 숲',
+          contents: '책 소개',
+          url: 'https://search.daum.net/book1',
+          isbn: '8937434482',
+          datetime: '2017-05-10T00:00:00.000+09:00',
+          authors: ['무라카미 하루키'],
+          publisher: '민음사',
+          translators: [],
+          price: 16000,
+          sale_price: 14400,
+          thumbnail: '',
+          status: '정상판매',
+        },
+      ],
+    });
+    renderApp('/');
+
+    await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
+    expect(await screen.findByText('노르웨이의 숲')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: '내가 찜한 책' }));
+    await user.click(screen.getByRole('link', { name: '도서 검색' }));
+
+    expect(screen.getByText('노르웨이의 숲')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: '검색어' })).toHaveValue('하루키');
   });
 });

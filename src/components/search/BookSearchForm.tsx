@@ -1,22 +1,27 @@
 import { useState } from 'react';
 import DetailSearchPopup from '@/components/search/DetailSearchPopup';
 import SearchBox from '@/components/search/SearchBox';
-import { useSearchHistory } from '@/hooks/useSearchHistory';
-import type { BookSearchParams, SearchTarget } from '@/types/book';
-
-const INITIAL_DETAIL = { target: 'title' as SearchTarget, query: '' };
+import { INITIAL_DETAIL, useSearchStore } from '@/stores/searchStore';
+import { useSearchHistoryStore } from '@/stores/searchHistoryStore';
+import type { BookSearchParams } from '@/types/book';
 
 interface BookSearchFormProps {
   onSearch: (params: BookSearchParams) => void;
 }
 
-// 한쪽을 검색하면 다른 쪽을 초기화
+// 전체 검색(검색창)과 상세 검색(팝업)은 동시에 쓸 수 없어서 한쪽을 검색하면 다른 쪽을 초기화
 function BookSearchForm({ onSearch }: BookSearchFormProps) {
-  const [keyword, setKeyword] = useState('');
-  const [detail, setDetail] = useState(INITIAL_DETAIL);
-  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const keyword = useSearchStore((state) => state.keyword);
+  const setKeyword = useSearchStore((state) => state.setKeyword);
+  const detail = useSearchStore((state) => state.detail);
+  const setDetail = useSearchStore((state) => state.setDetail);
 
-  const { history, addHistory, removeHistory } = useSearchHistory();
+  const history = useSearchHistoryStore((state) => state.history);
+  const addHistory = useSearchHistoryStore((state) => state.addHistory);
+  const removeHistory = useSearchHistoryStore((state) => state.removeHistory);
+
+  // 팝업 열림 여부는 이 화면 안에서만 쓰는 UI 상태라 useState로 관리
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
 
   const handleSearch = (value: string) => {
     addHistory(value);
@@ -60,8 +65,8 @@ function BookSearchForm({ onSearch }: BookSearchFormProps) {
           <DetailSearchPopup
             target={detail.target}
             query={detail.query}
-            onTargetChange={(target) => setDetail((prev) => ({ ...prev, target }))}
-            onQueryChange={(query) => setDetail((prev) => ({ ...prev, query }))}
+            onTargetChange={(target) => setDetail({ ...detail, target })}
+            onQueryChange={(query) => setDetail({ ...detail, query })}
             onSubmit={handleDetailSearch}
             onClose={() => setIsDetailOpen(false)}
           />

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ChevronDownIcon from '@/components/icons/ChevronDownIcon';
 import BookThumbnail from '@/components/book/BookThumbnail';
-import { useWishlist } from '@/hooks/useWishlist';
+import { useIsWishlisted, useWishlistStore } from '@/stores/wishlistStore';
 import type { BookItemData } from '@/types/book';
 
 interface BookListItemProps {
@@ -16,8 +16,8 @@ function formatPrice(price: number) {
 
 function BookListItem({ book }: BookListItemProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const { isWishlisted, toggleWishlist } = useWishlist();
-  const isLiked = isWishlisted(book.id);
+  const isLiked = useIsWishlisted(book.id);
+  const toggleWishlist = useWishlistStore((state) => state.toggleWishlist);
 
   const itemRef = useRef<HTMLLIElement>(null);
   const toggleButtonRef = useRef<HTMLButtonElement>(null);

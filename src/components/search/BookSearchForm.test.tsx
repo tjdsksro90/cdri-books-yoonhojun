@@ -2,9 +2,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import BookSearchForm from '@/components/search/BookSearchForm';
+import { useSearchHistoryStore } from '@/stores/searchHistoryStore';
 
 function setup(history: string[] = []) {
-  localStorage.setItem('book-search-history', JSON.stringify(history));
+  useSearchHistoryStore.setState({ history });
 
   const onSearch = vi.fn();
   const user = userEvent.setup();
@@ -126,7 +127,7 @@ describe('BookSearchForm - 상세 검색', () => {
     await user.click(screen.getByRole('button', { name: '출판사' }));
     await user.type(screen.getByRole('textbox', { name: '상세 검색어' }), '민음사{Enter}');
 
-    expect(JSON.parse(localStorage.getItem('book-search-history')!)).toEqual(['민음사', '하루키']);
+    expect(JSON.parse(localStorage.getItem('book-search-history')!).state.history).toEqual(['민음사', '하루키']);
   });
 
   it('전체 검색을 하면 상세 검색 조건을 초기화한다', async () => {

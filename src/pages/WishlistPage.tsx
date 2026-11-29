@@ -3,12 +3,12 @@ import BookList from '@/components/book/BookList';
 import EmptyState from '@/components/common/EmptyState';
 import ResultCount from '@/components/common/ResultCount';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
-import { useWishlist } from '@/hooks/useWishlist';
+import { useWishlistStore } from '@/stores/wishlistStore';
 
 const PAGE_SIZE = 10;
 
 function WishlistPage() {
-  const { wishlist } = useWishlist();
+  const wishlist = useWishlistStore((state) => state.wishlist);
   // 찜 목록은 이미 전부 가지고 있지만, 검색 결과와 같이 10개씩 나눠서 보여줌
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
