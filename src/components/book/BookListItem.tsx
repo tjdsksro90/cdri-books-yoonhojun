@@ -4,6 +4,7 @@ import BookThumbnail from '@/components/book/BookThumbnail';
 import Button, { ButtonLink } from '@/components/common/Button';
 import { useIsWishlisted, useWishlistStore } from '@/stores/wishlistStore';
 import type { BookItemData } from '@/types/book';
+import { getDisplayAuthor, getDisplayDescription, getDisplayTitle } from '@/utils/bookText';
 import { playFlip } from '@/utils/playFlip';
 
 interface BookListItemProps {
@@ -20,9 +21,9 @@ function formatPrice(price: number | null) {
 }
 
 function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
-  const title = book.title?.trim() || '제목 정보 없음';
-  const author = book.author?.trim() || '저자 정보 없음';
-  const description = book.description?.trim() || '등록된 책 소개가 없습니다.';
+  const title = getDisplayTitle(book.title);
+  const author = getDisplayAuthor(book.author);
+  const description = getDisplayDescription(book.description);
   const [isOpen, setIsOpen] = useState(false);
   const [hasToggled, setHasToggled] = useState(false);
   const isLiked = useIsWishlisted(book.id);
