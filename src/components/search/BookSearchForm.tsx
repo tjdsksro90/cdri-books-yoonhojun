@@ -9,7 +9,6 @@ interface BookSearchFormProps {
   onSearch: (params: BookSearchParams) => void;
 }
 
-// 전체 검색(검색창)과 상세 검색(팝업)은 동시에 쓸 수 없어서 한쪽을 검색하면 다른 쪽을 초기화
 function BookSearchForm({ onSearch }: BookSearchFormProps) {
   const keyword = useSearchStore((state) => state.keyword);
   const setKeyword = useSearchStore((state) => state.setKeyword);
@@ -36,7 +35,6 @@ function BookSearchForm({ onSearch }: BookSearchFormProps) {
     const query = detail.query.trim();
     if (!query) return;
 
-    // 검색 기록에는 검색어만 남기고 검색 조건(제목/저자명/출판사)은 저장하지 않음
     addHistory(query);
     setKeyword('');
     setHasKeywordError(false);
