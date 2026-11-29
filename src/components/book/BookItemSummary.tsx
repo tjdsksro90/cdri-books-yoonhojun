@@ -1,20 +1,7 @@
-import type { ReactNode, Ref } from 'react';
 import BookThumbnail from '@/components/book/BookThumbnail';
+import type { BookItemViewProps } from '@/components/book/BookItemViewProps';
 import { ButtonLink } from '@/components/common/Button';
-import type { BookItemData } from '@/types/book';
 import { formatPrice } from '@/utils/bookText';
-
-export interface BookItemViewProps {
-  book: BookItemData;
-  title: string;
-  author: string;
-  isLiked: boolean;
-  onToggleLike: () => void;
-  toggleButton: ReactNode;
-  thumbnailRef: Ref<HTMLDivElement>;
-  headingRef: Ref<HTMLDivElement>;
-  fadeInClassName: string;
-}
 
 function BookItemSummary({
   book,
@@ -33,7 +20,10 @@ function BookItemSummary({
         <BookThumbnail src={book.thumbnail} title={title} isLiked={isLiked} onToggleLike={onToggleLike} size="small" />
       </div>
 
-      <div ref={headingRef} className="flex min-w-0 flex-1 flex-col gap-2 md:ml-12 md:flex-row md:items-center md:gap-4">
+      <div
+        ref={headingRef}
+        className="flex min-w-0 flex-1 flex-col gap-2 md:ml-12 md:flex-row md:items-center md:gap-4"
+      >
         <h3 className="min-w-0 truncate text-title3 text-text-primary">{title}</h3>
         <p className="truncate text-body2 text-text-secondary md:max-w-[30%] md:shrink-0">{author}</p>
       </div>

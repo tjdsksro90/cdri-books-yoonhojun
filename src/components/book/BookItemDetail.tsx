@@ -1,6 +1,6 @@
-import type { BookItemViewProps } from '@/components/book/BookItemSummary';
 import BookPrice from '@/components/book/BookPrice';
 import BookThumbnail from '@/components/book/BookThumbnail';
+import type { BookItemViewProps } from '@/components/book/BookItemViewProps';
 import { ButtonLink } from '@/components/common/Button';
 
 interface BookItemDetailProps extends BookItemViewProps {
