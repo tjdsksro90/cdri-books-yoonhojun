@@ -1,4 +1,4 @@
-import { useState, type FocusEvent, type FormEvent, type KeyboardEvent } from 'react';
+import { useId, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from 'react';
 import SearchIcon from '@/components/icons/SearchIcon';
 import SearchHistory from '@/components/search/SearchHistory';
 
@@ -14,10 +14,12 @@ const HISTORY_LIST_ID = 'search-history-list';
 
 function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }: SearchBoxProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const errorId = useId();
   // 키보드 화살표로 선택 중인 검색 기록 위치 (-1이면 선택 없음)
   const [activeIndex, setActiveIndex] = useState(-1);
 
-  const isHistoryOpen = isOpen && history.length > 0;
+  const isHistoryOpen = isOpen && history.length > 0 && !hasError;
 
   const openHistory = () => {
     setIsOpen(true);
@@ -31,8 +33,13 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }:
 
   const search = (keyword: string) => {
     const trimmed = keyword.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      setHasError(true);
+      closeHistory();
+      return;
+    }
 
+    setHasError(false);
     onValueChange(trimmed);
     onSearch(trimmed);
     closeHistory();
@@ -87,19 +94,22 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }:
       <label
         className={`flex h-[50px] items-center gap-[11px] bg-light-gray p-2.5 ${
           isHistoryOpen ? 'rounded-t-3xl' : 'rounded-full'
-        }`}
+        } ${hasError ? 'ring-1 ring-red' : ''}`}
       >
         <SearchIcon className="shrink-0 text-text-primary" />
         <input
           type="text"
           role="combobox"
           aria-label="검색어"
+          aria-invalid={hasError}
+          aria-describedby={hasError ? errorId : undefined}
           aria-expanded={isHistoryOpen}
           aria-controls={HISTORY_LIST_ID}
           aria-activedescendant={activeIndex >= 0 ? `${HISTORY_LIST_ID}-${activeIndex}` : undefined}
           autoComplete="off"
           value={value}
           onChange={(event) => {
+            setHasError(false);
             onValueChange(event.target.value);
             // 화살표로 기록을 고른 뒤 새로 입력하면, Enter 시 입력한 검색어로 검색되도록 선택 해제
             setActiveIndex(-1);
@@ -112,6 +122,12 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }:
           className="w-full bg-transparent text-caption text-black outline-none placeholder:text-text-subtitle"
         />
       </label>
+
+      {hasError && (
+        <p id={errorId} role="alert" className="absolute top-full left-3 mt-1 text-body2 leading-5 text-red">
+          검색어를 입력해주세요.
+        </p>
+      )}
 
       {isHistoryOpen && (
         <div className="absolute top-full left-0 z-10 w-full rounded-b-3xl bg-light-gray">

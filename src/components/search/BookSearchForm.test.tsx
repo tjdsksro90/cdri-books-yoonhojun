@@ -15,6 +15,21 @@ function setup(history: string[] = []) {
 }
 
 describe('BookSearchForm - 검색 기록', () => {
+  it.each(['', '   '])('빈 검색어(%j)는 오류를 표시하고 입력하면 해제한다', async (value) => {
+    const { user, input, onSearch } = setup(['기존 기록']);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await user.type(input, `${value}{Enter}`);
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription('검색어를 입력해주세요.');
+    expect(screen.getByRole('alert')).toHaveTextContent('검색어를 입력해주세요.');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(useSearchHistoryStore.getState().history).toEqual(['기존 기록']);
+    await user.type(input, '책');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-invalid', 'false');
+  });
+
   it('검색창을 누르면 저장된 검색 기록을 보여준다', async () => {
     const { user, input } = setup(['하루키', '노르웨이의 숲']);
 
@@ -104,6 +119,22 @@ describe('BookSearchForm - 검색 기록', () => {
 });
 
 describe('BookSearchForm - 상세 검색', () => {
+  it.each(['', '   '])('상세검색의 빈 검색어(%j)는 팝업을 유지하고 오류를 표시한다', async (value) => {
+    const { user, onSearch } = setup();
+    await user.click(screen.getByRole('button', { name: '상세검색' }));
+    const input = screen.getByRole('textbox', { name: '상세 검색어' });
+    if (value) await user.type(input, value);
+    await user.click(screen.getByRole('button', { name: '검색하기' }));
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(input).toHaveFocus();
+    expect(input).toHaveAccessibleDescription('검색어를 입력해주세요.');
+    await user.type(input, '책');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(onSearch).toHaveBeenCalledWith({ query: '책', target: 'title' });
+  });
+
   it('검색 조건과 검색어로 상세 검색하고, 검색창의 검색어는 초기화한다', async () => {
     const { user, input, onSearch } = setup();
 

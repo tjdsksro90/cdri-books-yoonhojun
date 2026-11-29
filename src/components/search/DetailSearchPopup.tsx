@@ -1,4 +1,4 @@
-import { useEffect, useRef, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import CloseIcon from '@/components/icons/CloseIcon';
 import TargetSelect from '@/components/search/TargetSelect';
 import type { SearchTarget } from '@/types/book';
@@ -21,6 +21,9 @@ function DetailSearchPopup({
   onClose,
 }: DetailSearchPopupProps) {
   const popupRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [hasError, setHasError] = useState(false);
+  const errorId = useId();
 
   // 팝업 바깥 클릭, Esc 키로 닫기
   useEffect(() => {
@@ -43,6 +46,12 @@ function DetailSearchPopup({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!query.trim()) {
+      setHasError(true);
+      inputRef.current?.focus();
+      return;
+    }
+    setHasError(false);
     onSubmit();
   };
 
@@ -61,15 +70,27 @@ function DetailSearchPopup({
         <div className="flex gap-1">
           <TargetSelect value={target} onChange={onTargetChange} />
           <input
+            ref={inputRef}
             type="text"
             value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
+            onChange={(event) => {
+              setHasError(false);
+              onQueryChange(event.target.value);
+            }}
             placeholder="검색어 입력"
             aria-label="상세 검색어"
+            aria-invalid={hasError}
+            aria-describedby={hasError ? errorId : undefined}
             autoFocus
-            className="h-9 min-w-0 flex-1 border-b border-primary pl-[9px] text-[14px] leading-[22px] font-medium text-text-primary outline-none placeholder:text-text-subtitle"
+            className={`h-9 min-w-0 flex-1 border-b ${hasError ? 'border-red' : 'border-primary'} pl-[9px] text-[14px] leading-[22px] font-medium text-text-primary outline-none placeholder:text-text-subtitle`}
           />
         </div>
+
+        {hasError && (
+          <p id={errorId} role="alert" className="mt-2 text-body2 leading-5 text-red">
+            검색어를 입력해주세요.
+          </p>
+        )}
 
         <button type="submit" className="mt-4 h-9 w-full rounded-lg bg-primary text-body2 text-white">
           검색하기
