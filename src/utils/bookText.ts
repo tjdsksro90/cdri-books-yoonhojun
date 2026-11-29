@@ -9,3 +9,9 @@ export function getDisplayAuthor(author?: string | null) {
 export function getDisplayDescription(description?: string | null) {
   return description?.trim() || '등록된 책 소개가 없습니다.';
 }
+
+export function formatPrice(price: number | null) {
+  return typeof price === 'number' && Number.isFinite(price) && price >= 0
+    ? `${price.toLocaleString()}원`
+    : '가격 정보 없음';
+}

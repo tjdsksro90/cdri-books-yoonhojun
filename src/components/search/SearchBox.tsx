@@ -1,6 +1,7 @@
-import { useId, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from 'react';
+import { useId, type FocusEvent, type FormEvent } from 'react';
 import SearchIcon from '@/components/icons/SearchIcon';
 import SearchHistory from '@/components/search/SearchHistory';
+import { useSearchHistoryNavigation } from '@/hooks/useSearchHistoryNavigation';
 
 interface SearchBoxProps {
   value: string;
@@ -23,92 +24,38 @@ function SearchBox({
   hasError,
   onErrorChange,
 }: SearchBoxProps) {
-  const [isOpen, setIsOpen] = useState(false);
   const errorId = useId();
   const historyHelpId = useId();
-  const [announcement, setAnnouncement] = useState('');
-  const [activeIndex, setActiveIndex] = useState(-1);
-
-  const isHistoryOpen = isOpen && history.length > 0 && !hasError;
-
-  const openHistory = () => {
-    setAnnouncement('');
-    setIsOpen(true);
-    setActiveIndex(-1);
-  };
-
-  const closeHistory = () => {
-    setIsOpen(false);
-    setActiveIndex(-1);
-  };
+  const navigation = useSearchHistoryNavigation({ history, hasError, onRemove: onRemoveHistory });
 
   const search = (keyword: string) => {
     const trimmed = keyword.trim();
+    navigation.close();
+
     if (!trimmed) {
       onErrorChange(true);
-      closeHistory();
       return;
     }
 
     onErrorChange(false);
     onValueChange(trimmed);
     onSearch(trimmed);
-    closeHistory();
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    search(activeIndex >= 0 ? history[activeIndex] : value);
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing) return;
-
-    if (event.key === 'Escape') {
-      closeHistory();
-      return;
-    }
-
-    if (event.key === 'Delete' && isHistoryOpen && activeIndex >= 0 && history[activeIndex] !== undefined) {
-      event.preventDefault();
-      handleRemove(history[activeIndex]);
-      return;
-    }
-
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-
-      if (!isHistoryOpen) {
-        openHistory();
-        return;
-      }
-      setActiveIndex((prev) => (prev + 1) % history.length);
-    }
-
-    if (event.key === 'ArrowUp' && isHistoryOpen) {
-      event.preventDefault();
-      setActiveIndex((prev) => (prev <= 0 ? history.length - 1 : prev - 1));
-    }
+    search(navigation.activeKeyword ?? value);
   };
 
   const handleBlur = (event: FocusEvent<HTMLFormElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) {
-      closeHistory();
-    }
-  };
-
-  const handleRemove = (keyword: string) => {
-    onRemoveHistory(keyword);
-    setActiveIndex(-1);
-    setAnnouncement(`${keyword} 검색 기록을 삭제했습니다.`);
+    if (!event.currentTarget.contains(event.relatedTarget)) navigation.close();
   };
 
   return (
     <form role="search" onSubmit={handleSubmit} onBlur={handleBlur} className="relative flex-1 md:w-120 md:flex-none">
       <label
         className={`flex h-[50px] items-center gap-[11px] bg-light-gray p-2.5 ${
-          isHistoryOpen ? 'rounded-t-3xl' : 'rounded-full'
+          navigation.isHistoryOpen ? 'rounded-t-3xl' : 'rounded-full'
         } ${hasError ? 'ring-1 ring-red' : ''}`}
       >
         <SearchIcon className="shrink-0 text-text-primary" />
@@ -117,26 +64,28 @@ function SearchBox({
           role="combobox"
           aria-label="검색어"
           aria-invalid={hasError}
-          aria-describedby={hasError ? errorId : isHistoryOpen ? historyHelpId : undefined}
-          aria-expanded={isHistoryOpen}
+          aria-describedby={hasError ? errorId : navigation.isHistoryOpen ? historyHelpId : undefined}
+          aria-expanded={navigation.isHistoryOpen}
           aria-controls={HISTORY_LIST_ID}
-          aria-activedescendant={activeIndex >= 0 ? `${HISTORY_LIST_ID}-${activeIndex}` : undefined}
+          aria-activedescendant={
+            navigation.activeIndex >= 0 ? `${HISTORY_LIST_ID}-${navigation.activeIndex}` : undefined
+          }
           autoComplete="off"
           value={value}
           onChange={(event) => {
             onErrorChange(false);
             onValueChange(event.target.value);
-            setActiveIndex(-1);
+            navigation.clearActive();
           }}
-          onFocus={openHistory}
-          onClick={() => setIsOpen(true)}
-          onKeyDown={handleKeyDown}
+          onFocus={navigation.open}
+          onClick={navigation.reopen}
+          onKeyDown={navigation.handleKeyDown}
           placeholder="검색어를 입력하세요"
           className="w-full bg-transparent text-caption text-black outline-none placeholder:text-text-subtitle"
         />
       </label>
       <span className="sr-only" aria-live="polite" aria-atomic="true">
-        {announcement}
+        {navigation.announcement}
       </span>
 
       {hasError && (
@@ -145,14 +94,14 @@ function SearchBox({
         </p>
       )}
 
-      {isHistoryOpen && (
+      {navigation.isHistoryOpen && (
         <div className="absolute top-full left-0 z-10 w-full rounded-b-3xl bg-light-gray">
           <SearchHistory
             id={HISTORY_LIST_ID}
             history={history}
-            activeIndex={activeIndex}
+            activeIndex={navigation.activeIndex}
             onSelect={search}
-            onRemove={handleRemove}
+            onRemove={navigation.remove}
           />
           <p id={historyHelpId} className="sr-only">
             ↑↓ 선택 · Enter 검색 · Delete 기록 삭제
