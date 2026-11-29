@@ -35,7 +35,7 @@ function BookItemDetail({
 
         <div className={fadeInClassName}>
           <h4 className="mt-4 text-[14px] leading-[26px] font-bold text-text-primary">책 소개</h4>
-          <p className="mt-3 text-small leading-4 break-keep text-text-primary">{description}</p>
+          <p className="mt-3 text-small leading-4 break-all text-text-primary">{description}</p>
         </div>
       </div>
 
