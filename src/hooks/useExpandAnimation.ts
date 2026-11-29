@@ -30,12 +30,19 @@ export function useExpandAnimation(isOpen: boolean) {
       element && fromRect ? playFlip(element, fromRect, { duration: TRANSITION_DURATION, scale }) : () => {},
     );
 
+    const heart = thumbnailRef.current?.querySelector<HTMLElement>('button[aria-pressed]');
+    if (heart) heart.style.opacity = '0';
+
     item.getBoundingClientRect();
     item.style.height = `${toHeight}px`;
 
     const reset = () => {
       item.style.height = '';
       resetFlips.forEach((resetFlip) => resetFlip());
+      if (heart && heart.style.opacity === '0') {
+        heart.style.opacity = '';
+        heart.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
+      }
     };
     const handleTransitionEnd = (event: TransitionEvent) => {
       if (event.target === item && event.propertyName === 'height') reset();
