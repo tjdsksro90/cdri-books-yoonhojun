@@ -21,12 +21,12 @@ function BookListItem({ book }: BookListItemProps) {
   const author = book.author?.trim() || '저자 정보 없음';
   const description = book.description?.trim() || '등록된 책 소개가 없습니다.';
   const [isOpen, setIsOpen] = useState(false);
+  const [hasToggled, setHasToggled] = useState(false);
   const isLiked = useIsWishlisted(book.id);
   const toggleWishlist = useWishlistStore((state) => state.toggleWishlist);
 
   const itemRef = useRef<HTMLLIElement>(null);
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
-  const hasToggledRef = useRef(false);
   // 접힘/펼침 전환 직전의 높이 (애니메이션 시작 높이)
   const prevHeightRef = useRef<number | null>(null);
 
@@ -66,13 +66,13 @@ function BookListItem({ book }: BookListItemProps) {
 
   // 상세보기시 레이아웃이 바뀌면서 버튼이 새로 그려지므로 포커스를 재고정
   useEffect(() => {
-    if (hasToggledRef.current) {
+    if (hasToggled) {
       toggleButtonRef.current?.focus();
     }
-  }, [isOpen]);
+  }, [isOpen, hasToggled]);
 
   const handleToggle = () => {
-    hasToggledRef.current = true;
+    setHasToggled(true);
     prevHeightRef.current = itemRef.current?.offsetHeight ?? null;
     setIsOpen((prev) => !prev);
   };
@@ -184,7 +184,7 @@ function BookListItem({ book }: BookListItemProps) {
     >
       <div
         key={isOpen ? 'open' : 'closed'}
-        className={hasToggledRef.current ? 'animate-fade-in motion-reduce:animate-none' : undefined}
+        className={hasToggled ? 'animate-fade-in motion-reduce:animate-none' : undefined}
       >
         {isOpen ? detailContent : collapsedContent}
       </div>
