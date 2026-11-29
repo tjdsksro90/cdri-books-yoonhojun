@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
+import InfiniteBookList from '@/components/book/InfiniteBookList';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
-import type { BookItemData } from '@/types/book';
-import BookList from '@/components/book/BookList';
 import EmptyState from '@/components/common/EmptyState';
 import PageHeader from '@/components/common/PageHeader';
-import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useWishlistStore } from '@/stores/wishlistStore';
+import type { BookItemData } from '@/types/book';
 
 const PAGE_SIZE = 10;
 
@@ -16,14 +15,6 @@ function WishlistPage() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const visibleBooks = wishlist.slice(0, visibleCount);
-  const hasMore = visibleCount < wishlist.length;
-
-  const loadMoreRef = useInfiniteScroll<HTMLDivElement>({
-    onIntersect: () => setVisibleCount((prev) => prev + PAGE_SIZE),
-    enabled: hasMore,
-  });
-
   return (
     <section>
       <PageHeader title="내가 찜한 책" countLabel="찜한 책" count={wishlist.length} titleRef={headingRef} />
@@ -31,10 +22,12 @@ function WishlistPage() {
       {wishlist.length === 0 ? (
         <EmptyState message="찜한 책이 없습니다." />
       ) : (
-        <div className="mt-9">
-          <BookList books={visibleBooks} onRemoveRequest={setPendingBook} />
-          <div ref={loadMoreRef} aria-hidden="true" />
-        </div>
+        <InfiniteBookList
+          books={wishlist.slice(0, visibleCount)}
+          hasMore={visibleCount < wishlist.length}
+          onLoadMore={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+          onRemoveRequest={setPendingBook}
+        />
       )}
       {pendingBook && (
         <ConfirmDialog
