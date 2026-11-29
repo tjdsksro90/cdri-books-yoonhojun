@@ -5,12 +5,21 @@ import BookSearchForm from '@/components/search/BookSearchForm';
 import { useBookSearch } from '@/hooks/useBookSearch';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useSearchStore } from '@/stores/searchStore';
+import type { BookSearchParams } from '@/types/book';
 
 function SearchPage() {
   const searchParams = useSearchStore((state) => state.searchParams);
   const setSearchParams = useSearchStore((state) => state.setSearchParams);
-  const { data, isLoading, isError, isFetchNextPageError, hasNextPage, isFetchingNextPage, fetchNextPage } =
+  const { data, isLoading, isError, isFetching, isFetchNextPageError, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } =
     useBookSearch(searchParams);
+
+  const handleSearch = (params: BookSearchParams) => {
+    if (isError && params.query === searchParams?.query && params.target === searchParams?.target) {
+      if (!isFetching) void refetch();
+      return;
+    }
+    setSearchParams(params);
+  };
 
   const books = data?.books ?? [];
 
@@ -71,7 +80,7 @@ function SearchPage() {
       <h1 className="text-title2 text-text-title">도서 검색</h1>
 
       <div className="mt-7">
-        <BookSearchForm onSearch={setSearchParams} />
+        <BookSearchForm onSearch={handleSearch} />
       </div>
 
       <div className="mt-6">

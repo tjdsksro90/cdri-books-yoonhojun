@@ -107,8 +107,8 @@ function BookListItem({ book }: BookListItemProps) {
       />
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 md:ml-12 md:flex-row md:items-center md:gap-4">
-        <h3 className="truncate text-title3 text-text-primary">{book.title}</h3>
-        <p className="shrink-0 text-body2 text-text-secondary">{book.author}</p>
+        <h3 className="min-w-0 truncate text-title3 text-text-primary">{book.title}</h3>
+        <p className="truncate text-body2 text-text-secondary md:max-w-[30%] md:shrink-0">{book.author}</p>
       </div>
 
       <p className="shrink-0 text-title3 text-text-primary md:ml-6">{formatPrice(book.salePrice ?? book.price)}</p>

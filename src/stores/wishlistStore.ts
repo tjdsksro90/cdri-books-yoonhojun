@@ -8,7 +8,18 @@ interface WishlistState {
 }
 
 function isBookItem(value: unknown): value is BookItemData {
-  return typeof value === 'object' && value !== null && typeof (value as BookItemData).id === 'string';
+  if (typeof value !== 'object' || value === null) return false;
+  const book = value as Partial<BookItemData>;
+  return (
+    typeof book.id === 'string' &&
+    typeof book.title === 'string' &&
+    typeof book.author === 'string' &&
+    typeof book.price === 'number' && Number.isFinite(book.price) &&
+    (book.salePrice === null || (typeof book.salePrice === 'number' && Number.isFinite(book.salePrice))) &&
+    typeof book.description === 'string' &&
+    typeof book.thumbnail === 'string' &&
+    typeof book.url === 'string'
+  );
 }
 
 // 찜 목록 (localStorage에 저장해서 브라우저를 다시 켜도 유지)
