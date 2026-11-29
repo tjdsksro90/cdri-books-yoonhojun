@@ -1,4 +1,4 @@
-import { useState, type FocusEvent, type FormEvent } from 'react';
+import { useState, type FocusEvent, type FormEvent, type KeyboardEvent } from 'react';
 import SearchIcon from '@/components/icons/SearchIcon';
 import SearchHistory from '@/components/search/SearchHistory';
 
@@ -10,10 +10,24 @@ interface SearchBoxProps {
   onRemoveHistory: (keyword: string) => void;
 }
 
-function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }: SearchBoxProps) {
-  const [isFocused, setIsFocused] = useState(false);
+const HISTORY_LIST_ID = 'search-history-list';
 
-  const isHistoryOpen = isFocused && history.length > 0;
+function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }: SearchBoxProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  // 키보드 화살표로 선택 중인 검색 기록 위치 (-1이면 선택 없음)
+  const [activeIndex, setActiveIndex] = useState(-1);
+
+  const isHistoryOpen = isOpen && history.length > 0;
+
+  const openHistory = () => {
+    setIsOpen(true);
+    setActiveIndex(-1);
+  };
+
+  const closeHistory = () => {
+    setIsOpen(false);
+    setActiveIndex(-1);
+  };
 
   const search = (keyword: string) => {
     const trimmed = keyword.trim();
@@ -21,19 +35,48 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }:
 
     onValueChange(trimmed);
     onSearch(trimmed);
-    setIsFocused(false);
+    closeHistory();
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    search(value);
+
+    // 화살표로 고른 검색 기록이 있으면 그 검색어로 검색
+    search(activeIndex >= 0 ? history[activeIndex] : value);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape') {
+      closeHistory();
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+
+      if (!isHistoryOpen) {
+        openHistory();
+        return;
+      }
+      setActiveIndex((prev) => (prev + 1) % history.length);
+    }
+
+    if (event.key === 'ArrowUp' && isHistoryOpen) {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev <= 0 ? history.length - 1 : prev - 1));
+    }
   };
 
   // 검색창 영역 밖으로 포커스가 나가면 검색 기록을 닫음
   const handleBlur = (event: FocusEvent<HTMLFormElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
-      setIsFocused(false);
+      closeHistory();
     }
+  };
+
+  const handleRemove = (keyword: string) => {
+    onRemoveHistory(keyword);
+    setActiveIndex(-1);
   };
 
   return (
@@ -46,21 +89,32 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory }:
         <SearchIcon className="shrink-0 text-text-primary" />
         <input
           type="text"
+          role="combobox"
+          aria-label="검색어"
+          aria-expanded={isHistoryOpen}
+          aria-controls={HISTORY_LIST_ID}
+          aria-activedescendant={activeIndex >= 0 ? `${HISTORY_LIST_ID}-${activeIndex}` : undefined}
+          autoComplete="off"
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
-          onFocus={() => setIsFocused(true)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') setIsFocused(false);
-          }}
+          // 이미 포커스된 상태에서 다시 눌러도 열리도록 focus와 click 둘 다 처리
+          onFocus={openHistory}
+          onClick={() => setIsOpen(true)}
+          onKeyDown={handleKeyDown}
           placeholder="검색어를 입력하세요"
-          aria-label="검색어"
           className="w-full bg-transparent text-caption text-black outline-none placeholder:text-text-subtitle"
         />
       </label>
 
       {isHistoryOpen && (
         <div className="absolute top-full left-0 z-10 w-full rounded-b-3xl bg-light-gray">
-          <SearchHistory history={history} onSelect={search} onRemove={onRemoveHistory} />
+          <SearchHistory
+            id={HISTORY_LIST_ID}
+            history={history}
+            activeIndex={activeIndex}
+            onSelect={search}
+            onRemove={handleRemove}
+          />
         </div>
       )}
     </form>

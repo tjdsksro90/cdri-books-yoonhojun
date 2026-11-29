@@ -50,7 +50,7 @@ describe('SearchPage', () => {
     searchBooksMock.mockResolvedValue(mockResponse);
     renderWithQueryClient(<SearchPage />);
 
-    await user.type(screen.getByRole('textbox', { name: '검색어' }), '하루키{Enter}');
+    await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
 
     expect(await screen.findByText('노르웨이의 숲')).toBeInTheDocument();
     expect(screen.getByText('21')).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe('SearchPage', () => {
     const user = userEvent.setup();
     renderWithQueryClient(<SearchPage />);
 
-    await user.type(screen.getByRole('textbox', { name: '검색어' }), '   {Enter}');
+    await user.type(screen.getByRole('combobox', { name: '검색어' }), '   {Enter}');
 
     expect(searchBooksMock).not.toHaveBeenCalled();
   });
@@ -71,7 +71,7 @@ describe('SearchPage', () => {
     searchBooksMock.mockRejectedValue(new Error('도서 검색에 실패했습니다. (401)'));
     renderWithQueryClient(<SearchPage />);
 
-    await user.type(screen.getByRole('textbox', { name: '검색어' }), '하루키{Enter}');
+    await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
 
     expect(await screen.findByText('검색 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')).toBeInTheDocument();
   });

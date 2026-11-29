@@ -15,7 +15,7 @@ function readHistory(): string[] {
   }
 }
 
-// 검색 기록 (최신순, 최대 8개, localStorage에 저장해서 브라우저를 다시 켜도 유지)
+// 검색 기록
 export function useSearchHistory() {
   const [history, setHistory] = useState<string[]>(readHistory);
 

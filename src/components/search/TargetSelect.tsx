@@ -17,7 +17,6 @@ function TargetSelect({ value, onChange }: TargetSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const selected = TARGET_OPTIONS.find((option) => option.value === value);
-  // 선택된 항목을 제외한 나머지만 목록에 노출 (Figma 기준)
   const options = TARGET_OPTIONS.filter((option) => option.value !== value);
 
   const handleSelect = (target: SearchTarget) => {
