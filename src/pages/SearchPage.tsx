@@ -4,13 +4,19 @@ import EmptyState from '@/components/common/EmptyState';
 import ResultCount from '@/components/common/ResultCount';
 import BookSearchForm from '@/components/search/BookSearchForm';
 import { useBookSearch } from '@/hooks/useBookSearch';
+import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import type { BookSearchParams } from '@/types/book';
 
 function SearchPage() {
   const [searchParams, setSearchParams] = useState<BookSearchParams | null>(null);
-  const { data, isLoading, isError } = useBookSearch(searchParams);
+  const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useBookSearch(searchParams);
 
   const books = data?.books ?? [];
+
+  const loadMoreRef = useInfiniteScroll<HTMLDivElement>({
+    onIntersect: fetchNextPage,
+    enabled: hasNextPage && !isFetchingNextPage,
+  });
 
   const renderResult = () => {
     if (isLoading) {
@@ -36,6 +42,13 @@ function SearchPage() {
     return (
       <div className="mt-9">
         <BookList books={books} />
+
+        <div ref={loadMoreRef} aria-hidden="true" />
+        {isFetchingNextPage && (
+          <p role="status" className="py-8 text-center text-caption text-text-secondary">
+            다음 도서를 불러오는 중입니다...
+          </p>
+        )}
       </div>
     );
   };

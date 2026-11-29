@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { searchBooks } from '@/api/book';
 import SearchPage from '@/pages/SearchPage';
+import { triggerIntersection } from '@/test/intersectionObserver';
 import { renderWithQueryClient } from '@/test/utils';
 import type { BookSearchResponse } from '@/types/book';
 
@@ -54,7 +55,7 @@ describe('SearchPage', () => {
 
     expect(await screen.findByText('노르웨이의 숲')).toBeInTheDocument();
     expect(screen.getByText('21')).toBeInTheDocument();
-    expect(searchBooksMock).toHaveBeenCalledWith({ query: '하루키' });
+    expect(searchBooksMock).toHaveBeenCalledWith({ query: '하루키', page: 1 });
   });
 
   it('공백만 입력하면 검색하지 않는다', async () => {
@@ -74,5 +75,40 @@ describe('SearchPage', () => {
     await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
 
     expect(await screen.findByText('검색 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.')).toBeInTheDocument();
+  });
+});
+
+describe('SearchPage 무한 스크롤', () => {
+  const createPage = (page: number, isEnd: boolean): BookSearchResponse => ({
+    meta: { total_count: 2, pageable_count: 2, is_end: isEnd },
+    documents: [{ ...mockResponse.documents[0], title: `${page}페이지 도서`, url: `https://search.daum.net/book${page}` }],
+  });
+
+  it('목록 끝이 화면에 보이면 다음 페이지를 불러와 이어 붙인다', async () => {
+    const user = userEvent.setup();
+    searchBooksMock.mockImplementation(async ({ page = 1 }) => createPage(page, page === 2));
+    renderWithQueryClient(<SearchPage />);
+
+    await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
+    expect(await screen.findByText('1페이지 도서')).toBeInTheDocument();
+
+    act(() => triggerIntersection());
+
+    expect(await screen.findByText('2페이지 도서')).toBeInTheDocument();
+    expect(screen.getByText('1페이지 도서')).toBeInTheDocument();
+    expect(searchBooksMock).toHaveBeenLastCalledWith({ query: '하루키', page: 2 });
+  });
+
+  it('마지막 페이지(is_end)면 더 이상 불러오지 않는다', async () => {
+    const user = userEvent.setup();
+    searchBooksMock.mockResolvedValue(createPage(1, true));
+    renderWithQueryClient(<SearchPage />);
+
+    await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
+    expect(await screen.findByText('1페이지 도서')).toBeInTheDocument();
+
+    act(() => triggerIntersection());
+
+    expect(searchBooksMock).toHaveBeenCalledTimes(1);
   });
 });
