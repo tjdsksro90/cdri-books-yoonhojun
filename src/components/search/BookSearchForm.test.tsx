@@ -15,6 +15,46 @@ function setup(history: string[] = []) {
 }
 
 describe('BookSearchForm - 검색 기록', () => {
+  it('화살표로 선택한 기록을 Delete로 삭제하고 입력값과 포커스를 유지한다', async () => {
+    const { user, input, onSearch } = setup(['하루키', '민음사']);
+    await user.type(input, '입력 중');
+    expect(input).toHaveAccessibleDescription('↑↓ 선택 · Enter 검색 · Delete 기록 삭제');
+    await user.keyboard('{ArrowDown}{Delete}');
+
+    expect(useSearchHistoryStore.getState().history).toEqual(['민음사']);
+    expect(JSON.parse(localStorage.getItem('book-search-history')!).state.history).toEqual(['민음사']);
+    expect(screen.queryByRole('option', { name: '하루키' })).not.toBeInTheDocument();
+    expect(screen.getByText('하루키 검색 기록을 삭제했습니다.')).toBeInTheDocument();
+    expect(input).toHaveValue('입력 중');
+    expect(input).toHaveFocus();
+    expect(input).not.toHaveAttribute('aria-activedescendant');
+    expect(onSearch).not.toHaveBeenCalled();
+
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(onSearch).toHaveBeenCalledWith({ query: '민음사' });
+  });
+
+  it('마지막 기록을 키보드로 삭제하면 목록을 닫는다', async () => {
+    const { user, input, onSearch } = setup(['하루키']);
+    await user.click(input);
+    await user.keyboard('{ArrowDown}{Delete}');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(input).not.toHaveAttribute('aria-describedby');
+    expect(input).toHaveFocus();
+    await user.type(input, '새 검색어{Enter}');
+    expect(onSearch).toHaveBeenCalledWith({ query: '새 검색어' });
+  });
+
+  it('기록을 선택하지 않은 Delete는 원래 입력 편집 동작을 유지한다', async () => {
+    const { user, input, onSearch } = setup(['하루키']);
+    await user.type(input, 'abc');
+    await user.keyboard('{Home}{Delete}');
+    expect(input).toHaveValue('bc');
+    expect(useSearchHistoryStore.getState().history).toEqual(['하루키']);
+    expect(onSearch).not.toHaveBeenCalled();
+  });
+
   it.each(['', '   '])('빈 검색어(%j)는 오류를 표시하고 입력하면 해제한다', async (value) => {
     const { user, input, onSearch } = setup(['기존 기록']);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();

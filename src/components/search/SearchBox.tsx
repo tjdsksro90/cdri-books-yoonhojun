@@ -17,12 +17,15 @@ const HISTORY_LIST_ID = 'search-history-list';
 function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, hasError, onErrorChange }: SearchBoxProps) {
   const [isOpen, setIsOpen] = useState(false);
   const errorId = useId();
+  const historyHelpId = useId();
+  const [announcement, setAnnouncement] = useState('');
   // 키보드 화살표로 선택 중인 검색 기록 위치 (-1이면 선택 없음)
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const isHistoryOpen = isOpen && history.length > 0 && !hasError;
 
   const openHistory = () => {
+    setAnnouncement('');
     setIsOpen(true);
     setActiveIndex(-1);
   };
@@ -62,6 +65,12 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, h
       return;
     }
 
+    if (event.key === 'Delete' && isHistoryOpen && activeIndex >= 0 && history[activeIndex] !== undefined) {
+      event.preventDefault();
+      handleRemove(history[activeIndex]);
+      return;
+    }
+
     if (event.key === 'ArrowDown') {
       event.preventDefault();
 
@@ -88,6 +97,7 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, h
   const handleRemove = (keyword: string) => {
     onRemoveHistory(keyword);
     setActiveIndex(-1);
+    setAnnouncement(`${keyword} 검색 기록을 삭제했습니다.`);
   };
 
   return (
@@ -103,7 +113,7 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, h
           role="combobox"
           aria-label="검색어"
           aria-invalid={hasError}
-          aria-describedby={hasError ? errorId : undefined}
+          aria-describedby={hasError ? errorId : isHistoryOpen ? historyHelpId : undefined}
           aria-expanded={isHistoryOpen}
           aria-controls={HISTORY_LIST_ID}
           aria-activedescendant={activeIndex >= 0 ? `${HISTORY_LIST_ID}-${activeIndex}` : undefined}
@@ -123,6 +133,7 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, h
           className="w-full bg-transparent text-caption text-black outline-none placeholder:text-text-subtitle"
         />
       </label>
+      <span className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</span>
 
       {hasError && (
         <p id={errorId} role="alert" className="absolute top-full left-3 mt-1 text-body2 leading-5 text-red">
@@ -139,6 +150,9 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, h
             onSelect={search}
             onRemove={handleRemove}
           />
+          <p id={historyHelpId} className="sr-only">
+            ↑↓ 선택 · Enter 검색 · Delete 기록 삭제
+          </p>
         </div>
       )}
     </form>
