@@ -7,15 +7,20 @@ import { triggerIntersection } from '@/test/intersectionObserver';
 import { renderWithProviders } from '@/test/utils';
 import type { BookItemData } from '@/types/book';
 
-// jsdom에는 네이티브 dialog의 열기/닫기가 없어 DOM 상태만 모의한다.
 const showModalDescriptor = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 const closeDescriptor = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
 beforeAll(() => {
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
-    configurable: true, value(this: HTMLDialogElement) { this.setAttribute('open', ''); },
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    },
   });
   Object.defineProperty(HTMLDialogElement.prototype, 'close', {
-    configurable: true, value(this: HTMLDialogElement) { this.removeAttribute('open'); },
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    },
   });
 });
 afterAll(() => {

@@ -114,7 +114,7 @@ function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
       type="button"
       aria-expanded={isOpen}
       onClick={handleToggle}
-      className="flex h-12 flex-1 items-center justify-center gap-[5px] rounded-lg bg-light-gray text-caption text-text-secondary md:w-[115px] md:flex-none"
+      className="flex h-12 flex-1 cursor-pointer items-center justify-center gap-[5px] rounded-lg bg-light-gray text-caption text-text-secondary md:w-[115px] md:flex-none"
     >
       상세보기
       <ChevronDownIcon className={`text-ui-gray ${isOpen ? 'rotate-180' : ''}`} />

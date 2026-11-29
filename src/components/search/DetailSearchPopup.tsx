@@ -25,7 +25,6 @@ function DetailSearchPopup({
   const [hasError, setHasError] = useState(false);
   const errorId = useId();
 
-  // 팝업 바깥 클릭, Esc 키로 닫기
   useEffect(() => {
     const handleMouseDown = (event: MouseEvent) => {
       const anchor = popupRef.current?.parentElement;
@@ -62,7 +61,12 @@ function DetailSearchPopup({
       aria-label="상세 검색"
       className="absolute top-full right-0 z-20 mt-[15px] w-90 max-w-[calc(100vw-32px)] animate-fade-in rounded-lg bg-white px-6 pt-9 pb-9 shadow-[0_4px_14px_6px_rgba(151,151,151,0.15)] motion-reduce:animate-none md:right-auto md:left-1/2 md:-translate-x-1/2"
     >
-      <button type="button" onClick={onClose} aria-label="상세 검색 닫기" className="absolute top-2 right-2 text-ui-gray">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="상세 검색 닫기"
+        className="absolute top-2 right-2 text-ui-gray"
+      >
         <CloseIcon className="size-5" />
       </button>
 

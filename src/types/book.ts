@@ -1,4 +1,3 @@
-// 상세 검색 조건 (제목 / 저자명 / 출판사)
 export type SearchTarget = 'title' | 'person' | 'publisher';
 
 export interface BookSearchParams {
@@ -34,7 +33,6 @@ export interface BookSearchResponse {
   documents: Book[];
 }
 
-// 화면(BookListItem)에서 쓰는 책 데이터
 export interface BookItemData {
   id: string;
   title: string;

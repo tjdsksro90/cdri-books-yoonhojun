@@ -10,7 +10,6 @@ globalThis.IntersectionObserver ??= MockIntersectionObserver as unknown as typeo
 
 afterEach(() => {
   cleanup();
-  // zustand store는 모듈에 하나만 있어서 테스트끼리 상태가 섞이지 않도록 초기화
   resetSearchStore();
   useSearchHistoryStore.setState({ history: [] });
   useWishlistStore.setState({ wishlist: [] });

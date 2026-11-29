@@ -6,7 +6,6 @@ import { toBookItem } from '@/utils/toBookItem';
 // 카카오 API는 page를 최대 50까지만 허용
 const MAX_PAGE = 50;
 
-// 함수 참조를 유지해 데이터가 그대로인 렌더에서는 변환 결과를 재사용한다.
 function selectBooks(data: InfiniteData<BookSearchResponse>) {
   const bookMap = new Map<string, BookItemData>();
   for (const page of data.pages) {

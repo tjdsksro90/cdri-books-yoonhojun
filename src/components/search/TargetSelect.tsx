@@ -17,7 +17,6 @@ function TargetSelect({ value, onChange }: TargetSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // 셀렉트 밖(팝업 안의 입력칸 등)을 누르면 옵션 목록을 닫음
   useEffect(() => {
     if (!isOpen) return;
 

@@ -14,12 +14,19 @@ interface SearchBoxProps {
 
 const HISTORY_LIST_ID = 'search-history-list';
 
-function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, hasError, onErrorChange }: SearchBoxProps) {
+function SearchBox({
+  value,
+  onValueChange,
+  onSearch,
+  history,
+  onRemoveHistory,
+  hasError,
+  onErrorChange,
+}: SearchBoxProps) {
   const [isOpen, setIsOpen] = useState(false);
   const errorId = useId();
   const historyHelpId = useId();
   const [announcement, setAnnouncement] = useState('');
-  // 키보드 화살표로 선택 중인 검색 기록 위치 (-1이면 선택 없음)
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const isHistoryOpen = isOpen && history.length > 0 && !hasError;
@@ -52,12 +59,10 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, h
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    // 화살표로 고른 검색 기록이 있으면 그 검색어로 검색
     search(activeIndex >= 0 ? history[activeIndex] : value);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    // 한글 입력 중(조합 중)에는 keydown이 한 번 더 발생해서 화살표가 두 칸씩 이동하는 문제가 있어 무시
     if (event.nativeEvent.isComposing) return;
 
     if (event.key === 'Escape') {
@@ -87,7 +92,6 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, h
     }
   };
 
-  // 검색창 영역 밖으로 포커스가 나가면 검색 기록을 닫음
   const handleBlur = (event: FocusEvent<HTMLFormElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
       closeHistory();
@@ -122,10 +126,8 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, h
           onChange={(event) => {
             onErrorChange(false);
             onValueChange(event.target.value);
-            // 화살표로 기록을 고른 뒤 새로 입력하면, Enter 시 입력한 검색어로 검색되도록 선택 해제
             setActiveIndex(-1);
           }}
-          // 이미 포커스된 상태에서 다시 눌러도 열리도록 focus와 click 둘 다 처리
           onFocus={openHistory}
           onClick={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
@@ -133,7 +135,9 @@ function SearchBox({ value, onValueChange, onSearch, history, onRemoveHistory, h
           className="w-full bg-transparent text-caption text-black outline-none placeholder:text-text-subtitle"
         />
       </label>
-      <span className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</span>
+      <span className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </span>
 
       {hasError && (
         <p id={errorId} role="alert" className="absolute top-full left-3 mt-1 text-body2 leading-5 text-red">

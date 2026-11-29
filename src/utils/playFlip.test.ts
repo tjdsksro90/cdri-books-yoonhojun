@@ -5,7 +5,6 @@ function createElement(rect: { left: number; top: number; width: number; height:
   const element = document.createElement('div');
   vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(DOMRect.fromRect({ x: rect.left, y: rect.top, ...rect }));
 
-  // transform은 바로 다시 ''로 바뀌기 때문에, 중간에 설정된 값을 확인하려고 기록해 둠
   const transformValues: string[] = [];
   Object.defineProperty(element.style, 'transform', {
     configurable: true,

@@ -14,7 +14,6 @@ function WishlistPage() {
   const removeWishlist = useWishlistStore((state) => state.removeWishlist);
   const [pendingBook, setPendingBook] = useState<BookItemData | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  // 찜 목록은 이미 전부 가지고 있지만, 검색 결과와 같이 10개씩 나눠서 보여줌
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const visibleBooks = wishlist.slice(0, visibleCount);
@@ -27,14 +26,16 @@ function WishlistPage() {
 
   return (
     <section>
-      <h1 ref={headingRef} tabIndex={-1} className="text-title2 text-text-title">내가 찜한 책</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="text-title2 text-text-title">
+        내가 찜한 책
+      </h1>
 
       <div className="mt-6">
         <ResultCount label="찜한 책" count={wishlist.length} />
       </div>
 
       {wishlist.length === 0 ? (
-        <div className="mt-20 md:mt-30">
+        <div className="my-20 md:my-30">
           <EmptyState message="찜한 책이 없습니다." />
         </div>
       ) : (
