@@ -32,19 +32,12 @@ function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
   };
 
   const itemRef = useRef<HTMLLIElement>(null);
-  // 접힘/펼침 두 상태에 모두 있어서 위치를 옮겨 가며 보여줄 요소 (썸네일, 제목·저자)
   const thumbnailRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
-  // 접힘/펼침 전환 직전의 높이와 위치·크기 (애니메이션 시작 값)
   const prevHeightRef = useRef<number | null>(null);
   const prevRectsRef = useRef<{ thumbnail?: DOMRect; heading?: DOMRect }>({});
 
-  // 펼침/접힘 애니메이션
-  // 1. 높이: 애니메이션 동안에만 px로 고정하고, 끝나면 다시 auto로 돌려서
-  //    화면 크기가 바뀌어도 내용에 맞게 높이가 자연스럽게 늘어나고 줄어들도록 함
-  // 2. 썸네일·제목: 접힘과 펼침은 서로 다른 요소라 그대로 두면 한 번에 바뀌므로
-  //    playFlip으로 이전 위치에서 새 위치로 옮겨 가게 함 (썸네일은 크기까지, 제목은 위치만)
   useLayoutEffect(() => {
     const item = itemRef.current;
     const fromHeight = prevHeightRef.current;
@@ -65,7 +58,6 @@ function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
       element && fromRect ? playFlip(element, fromRect, { duration: TRANSITION_DURATION, scale }) : () => {},
     );
 
-    // 시작 높이를 브라우저에 먼저 반영시킨 뒤 목표 높이로 바꿔야 transition이 동작함
     item.getBoundingClientRect();
     item.style.height = `${toHeight}px`;
 
@@ -76,7 +68,6 @@ function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
     const handleTransitionEnd = (event: TransitionEvent) => {
       if (event.target === item && event.propertyName === 'height') reset();
     };
-    // transitionend가 오지 않는 경우를 대비해 시간이 지나면 원래대로 되돌림
     const timer = window.setTimeout(reset, TRANSITION_DURATION + 50);
     item.addEventListener('transitionend', handleTransitionEnd);
 
@@ -87,7 +78,6 @@ function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
     };
   }, [isOpen]);
 
-  // 상세보기시 레이아웃이 바뀌면서 버튼이 새로 그려지므로 포커스를 재고정
   useEffect(() => {
     if (hasToggled) {
       toggleButtonRef.current?.focus();
@@ -104,8 +94,6 @@ function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
     setIsOpen((prev) => !prev);
   };
 
-  // 썸네일·제목·상세보기 버튼처럼 두 상태에 모두 있는 요소는 그대로 두고,
-  // 한쪽에만 있는 글자·가격·버튼 영역만 서서히 나타나게 해서 전체가 깜빡이지 않도록 함
   const fadeInClassName = hasToggled ? 'animate-fade-in motion-reduce:animate-none' : '';
 
   const toggleButton = (
@@ -144,7 +132,10 @@ function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
         />
       </div>
 
-      <div ref={headingRef} className="flex min-w-0 flex-1 flex-col gap-2 md:ml-12 md:flex-row md:items-center md:gap-4">
+      <div
+        ref={headingRef}
+        className="flex min-w-0 flex-1 flex-col gap-2 md:ml-12 md:flex-row md:items-center md:gap-4"
+      >
         <h3 className="min-w-0 truncate text-title3 text-text-primary">{title}</h3>
         <p className="truncate text-body2 text-text-secondary md:max-w-[30%] md:shrink-0">{author}</p>
       </div>
@@ -160,8 +151,6 @@ function BookListItem({ book, onRemoveRequest }: BookListItemProps) {
     </div>
   );
 
-  // 3단 grid(썸네일 210 + 소개 360 + 가격/버튼)는 960px 기준이라 lg(1024px) 이상에서만 사용
-  // 그보다 좁은 화면에서는 위에서 아래로 쌓아서 내용이 화면 밖으로 밀리지 않게 함
   const detailContent = isOpen && (
     <div className="flex flex-col gap-6 py-4 lg:grid lg:grid-cols-[210px_360px_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-8 lg:gap-y-0 lg:pt-6 lg:pr-4 lg:pb-10 lg:pl-[54px]">
       <div className="flex justify-end lg:col-start-3 lg:row-start-1 lg:mt-0.5">{toggleButton}</div>

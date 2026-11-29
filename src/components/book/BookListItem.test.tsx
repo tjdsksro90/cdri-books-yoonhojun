@@ -107,7 +107,6 @@ describe('BookListItem', () => {
     const user = userEvent.setup();
     renderItem();
 
-    // 처음 목록이 그려질 때는 페이드 효과가 없음
     expect(document.querySelector('.animate-fade-in')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: '상세보기' }));
