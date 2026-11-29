@@ -77,6 +77,19 @@ describe('SearchPage', () => {
     expect(searchBooksMock).toHaveBeenLastCalledWith({ query: '하루키', page: 1 }, expect.any(AbortSignal));
   });
 
+  it('검색 실패 화면에서 다시 시도 버튼으로 재요청한다', async () => {
+    const user = userEvent.setup();
+    searchBooksMock.mockRejectedValueOnce(new Error('temporary failure')).mockResolvedValue(mockResponse);
+    renderWithProviders(<SearchPage />);
+
+    await user.type(screen.getByRole('combobox', { name: '검색어' }), '하루키{Enter}');
+    await screen.findByText('검색 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+    await user.click(screen.getByRole('button', { name: '다시 시도' }));
+
+    expect(await screen.findByText('노르웨이의 숲')).toBeInTheDocument();
+    expect(searchBooksMock).toHaveBeenCalledTimes(2);
+  });
+
   it('실패 후 검색어를 바꾸면 새 검색어로 요청한다', async () => {
     const user = userEvent.setup();
     searchBooksMock.mockRejectedValueOnce(new Error('temporary failure')).mockResolvedValue(mockResponse);

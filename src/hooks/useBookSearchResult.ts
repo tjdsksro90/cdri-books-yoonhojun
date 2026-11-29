@@ -17,11 +17,15 @@ export function useBookSearchResult() {
     refetch,
   } = useBookSearch(searchParams);
 
+  const retrySearch = () => {
+    if (!isFetching) void refetch();
+  };
+
   const search = (params: BookSearchParams) => {
     const isSameSearch = params.query === searchParams?.query && params.target === searchParams?.target;
 
     if (isError && isSameSearch) {
-      if (!isFetching) void refetch();
+      retrySearch();
       return;
     }
     setSearchParams(params);
@@ -33,6 +37,7 @@ export function useBookSearchResult() {
     isLoading,
     isError: isError && !data,
     search,
+    retrySearch,
     loadMore: {
       hasMore: hasNextPage,
       onLoadMore: fetchNextPage,
